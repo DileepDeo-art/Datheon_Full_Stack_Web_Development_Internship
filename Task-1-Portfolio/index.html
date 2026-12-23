@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DILEEP.DEO | Engineering Intelligence. Building the Unexpected.</title>
+    <meta
+      name="description"
+      content="DILEEP.DEO — The futuristic digital universe of Dileep Prasad Deo, a B.Tech CSE (AI &amp; ML) student building intelligent applications across computer vision, machine learning, Python, and modern web engineering."
+    />
+    <meta
+      name="keywords"
+      content="DILEEP.DEO, Dileep Prasad Deo, AI Developer, Machine Learning, Computer Vision, OpenCV, MediaPipe, React, FastAPI, Portfolio, SRM IST"
+    />
+    <meta name="author" content="Dileep Prasad Deo" />
+    <meta name="theme-color" content="#040507" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="DILEEP.DEO | Dileep Prasad Deo — AI/ML &amp; Creative Technologist" />
+    <meta
+      property="og:description"
+      content="Engineering Intelligence. Building the Unexpected. Explore DILEEP.DEO — an interactive 3D digital identity showcasing AI, computer vision, NLP, and full-stack software."
+    />
+    <meta property="og:site_name" content="DILEEP.DEO" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DILEEP.DEO | Dileep Prasad Deo — AI/ML &amp; Creative Technologist" />
+    <meta
+      name="twitter:description"
+      content="Engineering intelligence. Building the unexpected. Explore projects in AI, computer vision, and full-stack engineering."
+    />
+
+    <!-- Prevent flash of wrong theme before React mounts -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dileep-deo-theme');
+          var mode =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('dark', 'light');
+          root.classList.add(mode);
+          root.style.colorScheme = mode;
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Custom Animated Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Fonts: Syne, Space Grotesk, Sora, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-void text-ink-primary antialiased selection:bg-violet-electric/40 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
