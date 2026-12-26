@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#04070f">
+    <title>NEXUS TASKS — Command Center</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="dashboard-page">
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div class="dashboard-shell dashboard-shell-views">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+
+            <a href="#overview" class="brand dashboard-brand" data-route="overview">
+                <span class="brand-icon" aria-hidden="true">N</span>
+                NEXUS<span class="brand-dot">.</span>
+            </a>
+
+            <div class="workspace-label">WORKSPACE</div>
+
+            <nav class="sidebar-nav" aria-label="Main views">
+                <a href="#overview" class="nav-link active" data-route="overview">
+                    <span class="nav-icon" aria-hidden="true">◈</span>
+                    <span>Overview</span>
+                </a>
+
+                <a href="#tasks" class="nav-link" data-route="tasks">
+                    <span class="nav-icon" aria-hidden="true">▤</span>
+                    <span>All Tasks</span>
+                    <span class="nav-count" id="all-count">0</span>
+                </a>
+
+                <a href="#in-progress" class="nav-link" data-route="in-progress">
+                    <span class="nav-icon" aria-hidden="true">◷</span>
+                    <span>In Progress</span>
+                    <span class="nav-count" id="active-count">0</span>
+                </a>
+
+                <a href="#completed" class="nav-link" data-route="completed">
+                    <span class="nav-icon" aria-hidden="true">✓</span>
+                    <span>Completed</span>
+                    <span class="nav-count" id="completed-count">0</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="workspace-label">CATEGORIES</div>
+
+            <nav class="sidebar-nav" aria-label="Task categories">
+                <a href="#category/work" class="nav-link category-link" data-route="category/work">
+                    <span class="category-dot work-dot" aria-hidden="true"></span>
+                    <span>Work</span>
+                    <span class="nav-count" id="work-count">0</span>
+                </a>
+
+                <a href="#category/personal" class="nav-link category-link" data-route="category/personal">
+                    <span class="category-dot personal-dot" aria-hidden="true"></span>
+                    <span>Personal</span>
+                    <span class="nav-count" id="personal-count">0</span>
+                </a>
+
+                <a href="#category/study" class="nav-link category-link" data-route="category/study">
+                    <span class="category-dot study-dot" aria-hidden="true"></span>
+                    <span>Study</span>
+                    <span class="nav-count" id="study-count">0</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="workspace-label">SYSTEM</div>
+
+            <nav class="sidebar-nav" aria-label="System views">
+                <a href="#settings" class="nav-link" data-route="settings">
+                    <span class="nav-icon" aria-hidden="true">⚙</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-profile">
+                    <div class="profile-avatar" id="profile-avatar" aria-hidden="true">N</div>
+                    <div class="profile-info">
+                        <strong id="sidebar-user-name">NEXUS USER</strong>
+                        <span id="sidebar-user-email">Personal workspace</span>
+                    </div>
+                    <button
+                        type="button"
+                        id="logout-button"
+                        class="logout-button"
+                        title="Sign out"
+                        aria-label="Sign out"
+                    >↗</button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main" id="top">
+
+            <!-- SHARED TOP HEADER (updates dynamically per active view) -->
+            <header class="dashboard-header nexus-header">
+                <div class="header-left">
+                    <button
+                        type="button"
+                        class="mobile-menu"
+                        id="menu-button"
+                        aria-label="Toggle navigation menu"
+                        aria-expanded="false"
+                        aria-controls="sidebar"
+                    >☰</button>
+
+                    <div class="header-identity">
+                        <span class="header-eyebrow">
+                            <span class="header-eyebrow-line" aria-hidden="true"></span>
+                            <span id="view-eyebrow">NEXUS COMMAND OS / OVERVIEW</span>
+                        </span>
+                        <h1 id="page-title">Good day.</h1>
+                        <span class="header-subtitle" id="page-description">Your neural productivity environment, live telemetry &amp; recent missions.</span>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <div class="nexus-system-status" id="system-status">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        <span id="system-status-text">SYSTEM ONLINE</span>
+                    </div>
+
+                    <div class="header-date" id="current-date"></div>
+                </div>
+            </header>
+
+            <!-- =========================================================
+                 VIEW 1: OVERVIEW
+                 ========================================================= -->
+            <section class="dashboard-view active-view" id="view-overview" aria-label="Overview">
+
+                <!-- WELCOME BANNER -->
+                <div class="welcome-banner nexus-welcome">
+                    <div class="welcome-grid-overlay" aria-hidden="true"></div>
+                    <div class="welcome-glow" aria-hidden="true"></div>
+
+                    <div class="welcome-content">
+                        <div class="banner-label">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            DAILY MISSION BRIEFING
+                        </div>
+
+                        <h2>
+                            Make today <span>count.</span>
+                        </h2>
+
+                        <p>
+                            Small steps. Consistent progress. Extraordinary results.
+                        </p>
+
+                        <div class="welcome-actions">
+                            <button type="button" class="primary-button" id="overview-new-task-btn">
+                                <span aria-hidden="true">+</span> NEW TASK
+                            </button>
+                            <a href="#tasks" class="secondary-button" data-route-link="tasks">
+                                VIEW ALL TASKS →
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="nexus-banner-reactor" aria-hidden="true">
+                        <div class="banner-orbit"></div>
+                        <div class="banner-orbit orbit-extra"></div>
+                        <div class="banner-core">N</div>
+                        <span class="reactor-label">NEURAL CORE</span>
+                        <span class="reactor-coordinate">NX-01 / ACTIVE</span>
+                    </div>
+                </div>
+
+                <!-- CENTRAL NEXUS CORE + INTELLIGENCE SUMMARY GRID -->
+                <div class="overview-split-grid">
+
+                    <!-- CENTRAL NEXUS CORE -->
+                    <section class="nexus-core-section">
+                        <div class="core-heading">
+                            <div>
+                                <span class="eyebrow">NEXUS SYSTEM / CENTRAL INTERFACE</span>
+                                <h2>Command <span>Core</span></h2>
+                                <p>Your productivity universe is synchronized and ready.</p>
+                            </div>
+                            <div class="core-status">
+                                <span class="status-dot" aria-hidden="true"></span>
+                                <span id="core-status-text">ALL SYSTEMS ONLINE</span>
+                            </div>
+                        </div>
+
+                        <div class="nexus-core-stage" aria-hidden="true">
+                            <div class="core-orbit orbit-one"></div>
+                            <div class="core-orbit orbit-two"></div>
+                            <div class="core-orbit orbit-three"></div>
+                            <div class="core-scan"></div>
+
+                            <div class="core-center">
+                                <div class="core-inner-ring"></div>
+                                <div class="core-symbol">N</div>
+                                <span class="core-label">NEXUS</span>
+                                <span class="core-subtitle">NEURAL ENGINE</span>
+                            </div>
+
+                            <div class="orbit-node node-top">01 <small>FOCUS</small></div>
+                            <div class="orbit-node node-right">02 <small>EXECUTE</small></div>
+                            <div class="orbit-node node-bottom">03 <small>PROGRESS</small></div>
+                            <div class="orbit-node node-left">04 <small>CONTROL</small></div>
+                        </div>
+
+                        <div class="core-footer">
+                            <div>
+                                <span class="core-footer-label">SYSTEM MODE</span>
+                                <strong>INTELLIGENT PRODUCTIVITY</strong>
+                            </div>
+                            <div>
+                                <span class="core-footer-label">API STATUS</span>
+                                <strong id="core-network-status"><span class="status-dot" aria-hidden="true"></span> CONNECTING</strong>
+                            </div>
+                            <div>
+                                <span class="core-footer-label">CLOCK</span>
+                                <strong id="core-clock">--:--:--</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- PRODUCTIVITY OVERVIEW & INTELLIGENCE SUMMARY -->
+                    <aside class="overview-intelligence-card" aria-label="Productivity overview and intelligence summary">
+                        <div class="insight-header">
+                            <span class="section-eyebrow">INTELLIGENCE SUMMARY</span>
+                            <span class="insight-live">LIVE</span>
+                        </div>
+
+                        <div class="focus-card compact-focus">
+                            <div class="panel-title">
+                                <span>PRODUCTIVITY OVERVIEW</span>
+                                <span aria-hidden="true">◈</span>
+                            </div>
+
+                            <div class="progress-circle" id="progress-circle">
+                                <div class="progress-circle-inner">
+                                    <strong id="panel-progress">0%</strong>
+                                    <span>COMPLETED</span>
+                                </div>
+                            </div>
+
+                            <p class="focus-description" id="progress-description">
+                                Your progress starts with one task.
+                            </p>
+                        </div>
+
+                        <div class="insight-section">
+                            <div class="panel-title">
+                                <span>ACTIVE PRIORITY QUEUE</span>
+                                <span aria-hidden="true">↗</span>
+                            </div>
+
+                            <div class="priority-list">
+                                <div class="priority-row">
+                                    <span class="priority-indicator high-indicator" aria-hidden="true"></span>
+                                    <span>High Priority</span>
+                                    <strong id="high-priority-count">0</strong>
+                                </div>
+
+                                <div class="priority-row">
+                                    <span class="priority-indicator medium-indicator" aria-hidden="true"></span>
+                                    <span>Medium Priority</span>
+                                    <strong id="medium-priority-count">0</strong>
+                                </div>
+
+                                <div class="priority-row">
+                                    <span class="priority-indicator low-indicator" aria-hidden="true"></span>
+                                    <span>Low Priority</span>
+                                    <strong id="low-priority-count">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="insight-section">
+                            <div class="panel-title">
+                                <span>CATEGORY BREAKDOWN</span>
+                                <span aria-hidden="true">▤</span>
+                            </div>
+                            <div class="category-bars">
+                                <a href="#category/work" class="category-bar-row" data-route-link="category/work">
+                                    <span class="category-bar-label"><span class="category-dot work-dot"></span>Work</span>
+                                    <div class="telemetry-bar"><span id="cat-bar-work"></span></div>
+                                    <strong id="cat-pct-work">0</strong>
+                                </a>
+                                <a href="#category/personal" class="category-bar-row" data-route-link="category/personal">
+                                    <span class="category-bar-label"><span class="category-dot personal-dot"></span>Personal</span>
+                                    <div class="telemetry-bar"><span id="cat-bar-personal"></span></div>
+                                    <strong id="cat-pct-personal">0</strong>
+                                </a>
+                                <a href="#category/study" class="category-bar-row" data-route-link="category/study">
+                                    <span class="category-bar-label"><span class="category-dot study-dot"></span>Study</span>
+                                    <div class="telemetry-bar"><span id="cat-bar-study"></span></div>
+                                    <strong id="cat-pct-study">0</strong>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="panel-footer">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span id="panel-sync-status">SYNCED WITH NEXUS API</span>
+                        </div>
+                    </aside>
+
+                </div>
+
+                <!-- SYSTEM TELEMETRY -->
+                <section class="telemetry-section" aria-label="System telemetry">
+                    <div class="telemetry-heading">
+                        <div>
+                            <span class="eyebrow">LIVE ANALYTICS</span>
+                            <h2>System <span>Telemetry</span></h2>
+                        </div>
+
+                        <div class="telemetry-live">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            LIVE METRICS
+                        </div>
+                    </div>
+
+                    <div class="telemetry-grid">
+                        <article class="telemetry-card">
+                            <span class="telemetry-label">TOTAL MISSIONS</span>
+                            <strong id="live-total">0</strong>
+                            <div class="telemetry-bar">
+                                <span id="bar-total"></span>
+                            </div>
+                        </article>
+
+                        <article class="telemetry-card">
+                            <span class="telemetry-label">COMPLETED</span>
+                            <strong id="live-completed">0</strong>
+                            <div class="telemetry-bar">
+                                <span id="bar-completed"></span>
+                            </div>
+                        </article>
+
+                        <article class="telemetry-card">
+                            <span class="telemetry-label">PENDING</span>
+                            <strong id="live-pending">0</strong>
+                            <div class="telemetry-bar">
+                                <span id="bar-pending"></span>
+                            </div>
+                        </article>
+
+                        <article class="telemetry-card telemetry-progress">
+                            <span class="telemetry-label">MISSION EFFICIENCY</span>
+                            <strong id="live-efficiency">0%</strong>
+                            <div class="telemetry-bar">
+                                <span id="bar-efficiency"></span>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="telemetry-bottom">
+                        <span>CALCULATED FROM SYNCED WORKSPACE DATA</span>
+                        <span id="telemetry-clock">AWAITING SYNC</span>
+                    </div>
+                </section>
+
+                <!-- TASK STATISTICS -->
+                <section class="stats-grid" aria-label="Task summary statistics">
+                    <article class="stat-card">
+                        <span class="stat-label">TOTAL TASKS</span>
+                        <div class="stat-value" id="total-tasks">0</div>
+                        <span class="stat-description">All your missions</span>
+                        <span class="stat-symbol" aria-hidden="true">▤</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">IN PROGRESS</span>
+                        <div class="stat-value" id="pending-tasks">0</div>
+                        <span class="stat-description">Still in your queue</span>
+                        <span class="stat-symbol" aria-hidden="true">◷</span>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">COMPLETED</span>
+                        <div class="stat-value" id="completed-tasks">0</div>
+                        <span class="stat-description">Missions accomplished</span>
+                        <span class="stat-symbol" aria-hidden="true">✓</span>
+                    </article>
+
+                    <article class="stat-card highlight-stat">
+                        <span class="stat-label">COMPLETION RATE</span>
+                        <div class="stat-value" id="completion-rate">0%</div>
+                        <span class="stat-description">Your overall progress</span>
+                        <span class="stat-symbol" aria-hidden="true">↗</span>
+                    </article>
+                </section>
+
+                <!-- RECENT TASKS -->
+                <section class="recent-tasks-section" aria-label="Recent tasks">
+                    <div class="workspace-heading">
+                        <div>
+                            <span class="section-eyebrow">LATEST ACTIVITY</span>
+                            <h2>Recent Tasks</h2>
+                        </div>
+                        <a href="#tasks" class="secondary-button" data-route-link="tasks">
+                            MANAGE ALL TASKS →
+                        </a>
+                    </div>
+
+                    <div class="task-list" id="recent-task-list" aria-live="polite"></div>
+                </section>
+
+            </section>
+
+            <!-- =========================================================
+                 VIEW 2: DEDICATED TASK VIEW
+                 (Powers: All Tasks, In Progress, Completed, Work, Personal, Study)
+                 ========================================================= -->
+            <section class="dashboard-view" id="view-tasks" aria-label="Tasks view" hidden>
+
+                <!-- VIEW SUMMARY BAR -->
+                <div class="view-summary-bar" id="view-summary-bar">
+                    <div class="view-summary-item">
+                        <span class="summary-label">SHOWING</span>
+                        <strong id="view-shown-count">0</strong>
+                    </div>
+                    <div class="view-summary-item">
+                        <span class="summary-label">ACTIVE</span>
+                        <strong id="view-active-count">0</strong>
+                    </div>
+                    <div class="view-summary-item">
+                        <span class="summary-label">COMPLETED</span>
+                        <strong id="view-completed-count">0</strong>
+                    </div>
+                    <div class="view-summary-progress">
+                        <div class="view-summary-progress-head">
+                            <span class="summary-label">VIEW PROGRESS</span>
+                            <strong id="view-progress-pct">0%</strong>
+                        </div>
+                        <div class="telemetry-bar">
+                            <span id="view-progress-bar"></span>
+                        </div>
+                    </div>
+                    <button type="button" class="primary-button" id="add-task-button">
+                        <span aria-hidden="true">+</span> NEW TASK
+                    </button>
+                </div>
+
+                <!-- TOOLBAR -->
+                <div class="task-toolbar">
+                    <div class="task-toolbar-left">
+                        <div class="task-tabs" id="status-tabs" role="tablist" aria-label="Filter tasks by status">
+                            <button type="button" class="task-tab active" role="tab" aria-selected="true" data-filter="all">All</button>
+                            <button type="button" class="task-tab" role="tab" aria-selected="false" data-filter="active">Active</button>
+                            <button type="button" class="task-tab" role="tab" aria-selected="false" data-filter="completed">Completed</button>
+                        </div>
+
+                        <select id="category-filter" class="priority-filter" aria-label="Filter tasks by category">
+                            <option value="all">All Categories</option>
+                            <option value="Work">Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Study">Study</option>
+                        </select>
+
+                        <select id="priority-filter" class="priority-filter" aria-label="Filter tasks by priority">
+                            <option value="all">All Priorities</option>
+                            <option value="High">High Priority</option>
+                            <option value="Medium">Medium Priority</option>
+                            <option value="Low">Low Priority</option>
+                        </select>
+                    </div>
+
+                    <div class="task-search nexus-search">
+                        <span class="search-icon" aria-hidden="true">⌕</span>
+                        <input
+                            type="search"
+                            id="task-search"
+                            placeholder="Search missions..."
+                            autocomplete="off"
+                            aria-label="Search tasks"
+                        >
+                        <span class="search-shortcut" aria-hidden="true">CTRL K</span>
+                    </div>
+                </div>
+
+                <div class="task-list" id="task-list" aria-live="polite"></div>
+
+            </section>
+
+            <!-- =========================================================
+                 VIEW 3: SETTINGS
+                 ========================================================= -->
+            <section class="dashboard-view" id="view-settings" aria-label="Settings" hidden>
+
+                <div class="settings-grid">
+
+                    <!-- ACCOUNT & PROFILE INFO -->
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="section-eyebrow">IDENTITY</span>
+                            <h2>Account &amp; Profile</h2>
+                            <p>Verified account details loaded from your NEXUS session.</p>
+                        </div>
+
+                        <div class="settings-profile-hero">
+                            <div class="settings-avatar" id="settings-avatar" aria-hidden="true">N</div>
+                            <div>
+                                <h3 id="settings-user-name">NEXUS USER</h3>
+                                <p id="settings-user-email">Loading account...</p>
+                            </div>
+                        </div>
+
+                        <dl class="settings-info-list">
+                            <div>
+                                <dt>ACCOUNT ID</dt>
+                                <dd id="settings-user-id">—</dd>
+                            </div>
+                            <div>
+                                <dt>AUTHENTICATION</dt>
+                                <dd>JWT Bearer · Argon2id</dd>
+                            </div>
+                            <div>
+                                <dt>API CONNECTION</dt>
+                                <dd id="settings-api-status">Checking...</dd>
+                            </div>
+                            <div>
+                                <dt>SYNCED TASKS</dt>
+                                <dd id="settings-task-count">0</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <!-- THEME PREFERENCES -->
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="section-eyebrow">APPEARANCE</span>
+                            <h2>Theme Accent</h2>
+                            <p>Choose your interface accent color. Saved in this browser.</p>
+                        </div>
+
+                        <div class="theme-picker" role="radiogroup" aria-label="Interface theme accent">
+                            <button type="button" class="theme-option active" data-theme="cyan" role="radio" aria-checked="true">
+                                <span class="theme-swatch swatch-cyan" aria-hidden="true"></span>
+                                <span>
+                                    <strong>Cyan Command</strong>
+                                    <small>Default electric cyan</small>
+                                </span>
+                            </button>
+
+                            <button type="button" class="theme-option" data-theme="cobalt" role="radio" aria-checked="false">
+                                <span class="theme-swatch swatch-cobalt" aria-hidden="true"></span>
+                                <span>
+                                    <strong>Cobalt Pulse</strong>
+                                    <small>Deep tactical blue</small>
+                                </span>
+                            </button>
+
+                            <button type="button" class="theme-option" data-theme="violet" role="radio" aria-checked="false">
+                                <span class="theme-swatch swatch-violet" aria-hidden="true"></span>
+                                <span>
+                                    <strong>Violet Neural</strong>
+                                    <small>Subtle neural purple</small>
+                                </span>
+                            </button>
+
+                            <button type="button" class="theme-option" data-theme="emerald" role="radio" aria-checked="false">
+                                <span class="theme-swatch swatch-emerald" aria-hidden="true"></span>
+                                <span>
+                                    <strong>Emerald Grid</strong>
+                                    <small>Precision mint green</small>
+                                </span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- APPLICATION PREFERENCES -->
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="section-eyebrow">WORKSPACE</span>
+                            <h2>Application Preferences</h2>
+                            <p>Customize defaults and interaction behavior (saved locally).</p>
+                        </div>
+
+                        <div class="settings-controls">
+                            <div class="settings-row">
+                                <div>
+                                    <strong>Default task category</strong>
+                                    <small>Pre-selected when creating a task outside a category view.</small>
+                                </div>
+                                <select id="pref-default-category" class="priority-filter" aria-label="Default task category">
+                                    <option value="Personal">Personal</option>
+                                    <option value="Work">Work</option>
+                                    <option value="Study">Study</option>
+                                </select>
+                            </div>
+
+                            <div class="settings-row">
+                                <div>
+                                    <strong>Default task priority</strong>
+                                    <small>Pre-selected priority level for new tasks.</small>
+                                </div>
+                                <select id="pref-default-priority" class="priority-filter" aria-label="Default task priority">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+
+                            <label class="settings-row toggle-row" for="pref-compact-cards">
+                                <div>
+                                    <strong>Compact task cards</strong>
+                                    <small>Reduce card padding to fit more missions on screen.</small>
+                                </div>
+                                <input type="checkbox" id="pref-compact-cards" class="toggle-input">
+                                <span class="toggle-switch" aria-hidden="true"></span>
+                            </label>
+
+                            <label class="settings-row toggle-row" for="pref-confirm-delete">
+                                <div>
+                                    <strong>Confirm before deleting</strong>
+                                    <small>Show a confirmation dialog before permanently removing a task.</small>
+                                </div>
+                                <input type="checkbox" id="pref-confirm-delete" class="toggle-input" checked>
+                                <span class="toggle-switch" aria-hidden="true"></span>
+                            </label>
+
+                            <label class="settings-row toggle-row" for="pref-reduced-motion">
+                                <div>
+                                    <strong>Reduce animations</strong>
+                                    <small>Pause orbital rotations and smooth-scroll motion effects.</small>
+                                </div>
+                                <input type="checkbox" id="pref-reduced-motion" class="toggle-input">
+                                <span class="toggle-switch" aria-hidden="true"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-card-actions">
+                            <button type="button" class="secondary-button" id="reset-prefs-button">
+                                RESET PREFERENCES
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- LOCAL SESSION ACTIVITY & LOGOUT -->
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <span class="section-eyebrow">SESSION &amp; LOG</span>
+                            <h2>Session Activity &amp; Sign Out</h2>
+                            <p>Local browser-session event monitor (not persisted on the server).</p>
+                        </div>
+
+                        <div class="command-terminal settings-terminal">
+                            <div class="terminal-topbar">
+                                <div class="terminal-controls" aria-hidden="true">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                                <span>SESSION://CLIENT/ACTIVITY</span>
+                                <button type="button" class="terminal-clear-btn" id="clear-log-button">CLEAR</button>
+                            </div>
+
+                            <div class="terminal-body" id="command-log" role="log" aria-live="polite"></div>
+
+                            <div class="terminal-footer">
+                                <span class="terminal-cursor" aria-hidden="true"></span>
+                                <span>CLIENT-SIDE EVENT MONITOR</span>
+                                <span id="command-log-count">00 EVENTS</span>
+                            </div>
+                        </div>
+
+                        <div class="settings-logout-box">
+                            <div>
+                                <strong>Sign out of this session</strong>
+                                <small>Clears your JWT token from this browser tab and returns to login.</small>
+                            </div>
+                            <button type="button" class="danger-button" id="settings-logout-button">
+                                SIGN OUT ↗
+                            </button>
+                        </div>
+                    </section>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- ADD / EDIT TASK MODAL -->
+    <div class="modal-overlay" id="task-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <section class="task-modal">
+
+            <div class="modal-heading">
+                <div>
+                    <span class="section-eyebrow">MISSION CONFIGURATION</span>
+                    <h2 id="modal-title">Create New Task</h2>
+                </div>
+                <button type="button" class="modal-close" id="close-modal" aria-label="Close modal">×</button>
+            </div>
+
+            <form id="task-form" novalidate>
+
+                <input type="hidden" id="edit-task-id">
+
+                <div class="form-group">
+                    <label for="task-title">TASK TITLE</label>
+                    <input
+                        type="text"
+                        id="task-title"
+                        placeholder="What needs to be done?"
+                        maxlength="200"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="task-description">DESCRIPTION</label>
+                    <textarea
+                        id="task-description"
+                        placeholder="Add some details (optional)..."
+                        maxlength="1000"
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="modal-fields">
+                    <div class="form-group">
+                        <label for="task-category">CATEGORY</label>
+                        <select id="task-category">
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                            <option value="Study">Study</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="task-priority">PRIORITY</label>
+                        <select id="task-priority">
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-due-date">DUE DATE</label>
+                    <input type="date" id="task-due-date">
+                </div>
+
+                <p id="task-form-message" class="auth-message" role="status" aria-live="polite"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" id="cancel-task">CANCEL</button>
+                    <button type="submit" class="primary-button" id="save-task-button">SAVE TASK ↗</button>
+                </div>
+
+            </form>
+
+        </section>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <section class="task-modal confirm-modal">
+            <div class="modal-heading">
+                <div>
+                    <span class="section-eyebrow">CONFIRM ACTION</span>
+                    <h2 id="confirm-title">Delete Mission?</h2>
+                </div>
+                <button type="button" class="modal-close" id="close-confirm" aria-label="Close confirmation">×</button>
+            </div>
+
+            <p class="confirm-body" id="confirm-message">
+                This mission will be permanently removed from your workspace.
+            </p>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-button" id="cancel-confirm">CANCEL</button>
+                <button type="button" class="danger-button" id="accept-confirm">DELETE TASK</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./config.js"></script>
+    <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

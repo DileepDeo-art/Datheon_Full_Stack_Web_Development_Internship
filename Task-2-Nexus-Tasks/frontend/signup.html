@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#04070f">
+    <title>Create Account | NEXUS TASKS</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="auth-page">
+
+    <div class="auth-background" aria-hidden="true">
+        <div class="auth-orb orb-one"></div>
+        <div class="auth-orb orb-two"></div>
+        <div class="auth-grid"></div>
+    </div>
+
+    <header class="auth-header">
+        <a href="./index.html" class="brand">
+            <span class="brand-icon" aria-hidden="true">N</span>
+            NEXUS<span class="brand-dot">.</span>
+        </a>
+
+        <span class="secure-label">
+            <span class="status-dot" aria-hidden="true"></span>
+            SECURE REGISTRATION
+        </span>
+    </header>
+
+    <main class="auth-layout">
+
+        <section class="auth-intro">
+            <span class="eyebrow">START YOUR NEXT CHAPTER</span>
+
+            <h1>Build your<br><span>momentum.</span></h1>
+
+            <p>
+                Create your personal command center. Organize your priorities and execute every day with clarity.
+            </p>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-icon">01</span>
+                    <span>Your own isolated workspace</span>
+                </div>
+
+                <div class="feature-item">
+                    <span class="feature-icon">02</span>
+                    <span>Missions synced securely with your account</span>
+                </div>
+
+                <div class="feature-item">
+                    <span class="feature-icon">03</span>
+                    <span>One command surface for every priority</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-card" aria-labelledby="signup-heading">
+
+            <div class="auth-card-top">
+                <span class="auth-card-label">CREATE NEXUS ID</span>
+                <span class="auth-card-version">02 / SIGNUP</span>
+            </div>
+
+            <div class="auth-heading">
+                <h2 id="signup-heading">Create account.</h2>
+                <p>Set up your personal productivity space.</p>
+            </div>
+
+            <form id="signup-form" novalidate>
+
+                <div class="form-group">
+                    <label for="name">FULL NAME</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        minlength="2"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">EMAIL ADDRESS</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">PASSWORD</label>
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="At least 8 characters"
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="128"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-toggle-password="password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="password-strength-track" aria-hidden="true">
+                        <div class="password-strength-bar" id="password-strength-bar"></div>
+                    </div>
+                    <span class="password-hint" id="password-strength-hint">Minimum 8 characters required.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm-password">CONFIRM PASSWORD</label>
+                    <div class="password-field">
+                        <input
+                            type="password"
+                            id="confirm-password"
+                            name="confirm-password"
+                            placeholder="Enter password again"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-toggle-password="confirm-password"
+                            aria-label="Show confirm password"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="password-hint" id="password-match-hint"></span>
+                </div>
+
+                <button type="submit" class="auth-submit" id="signup-button">
+                    <span id="signup-button-text">CREATE MY WORKSPACE</span>
+                    <span class="button-arrow" aria-hidden="true">↗</span>
+                </button>
+
+                <p id="signup-message" class="auth-message" role="status" aria-live="polite"></p>
+
+            </form>
+
+            <div class="auth-divider">
+                <span></span>
+                <p>ALREADY HAVE AN ACCOUNT?</p>
+                <span></span>
+            </div>
+
+            <a href="./login.html" class="auth-switch">
+                Sign in instead <span aria-hidden="true">↗</span>
+            </a>
+
+            <p class="auth-legal">
+                Your account and tasks are private.
+            </p>
+
+        </section>
+    </main>
+
+    <footer class="auth-footer">
+        <span>NEXUS TASKS © 2026</span>
+        <span>BUILT FOR FOCUS. DESIGNED FOR YOU.</span>
+    </footer>
+
+    <script type="module" src="./config.js"></script>
+    <script type="module" src="./app.js"></script>
+</body>
+</html>

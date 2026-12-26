@@ -1,0 +1,16 @@
+{
+  "name": "nexus-tasks-frontend",
+  "version": "1.0.0",
+  "description": "NEXUS TASKS — Neural Productivity Command Center frontend",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["productivity", "task-manager", "vite", "nexus-tasks"],
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
