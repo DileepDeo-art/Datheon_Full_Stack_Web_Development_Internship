@@ -1,0 +1,1896 @@
+/* ==========================================================================
+   NEXUS WEATHER — OMEGA X
+   DASHBOARD COMMAND CENTER DESIGN SYSTEM (POST-INTRO ONLY)
+   Does NOT touch introV2.css or any loading screen component.
+   ========================================================================== */
+
+.ow-shell {
+  --ow-accent: #54e2ff;
+  --ow-accent-2: #4f94ff;
+  --ow-accent-soft: rgba(84, 226, 255, 0.12);
+  --ow-accent-line: rgba(84, 226, 255, 0.34);
+  --ow-warm: #f5bd63;
+  --ow-cool: #68b8ff;
+  --ow-ok: #44e6b4;
+  --ow-alert: #ff7088;
+
+  --ow-surface: rgba(7, 15, 27, 0.72);
+  --ow-surface-strong: rgba(6, 13, 24, 0.88);
+  --ow-surface-elev: rgba(11, 22, 38, 0.82);
+  --ow-border: rgba(146, 198, 232, 0.13);
+  --ow-border-hi: rgba(146, 214, 248, 0.28);
+
+  --ow-ink: #eef7fe;
+  --ow-ink-2: #bfd3e4;
+  --ow-ink-3: #7893aa;
+  --ow-ink-4: #4f6980;
+
+  --ow-font-brand: "Michroma", "Barlow Condensed", sans-serif;
+  --ow-font-num: "Barlow Condensed", "Manrope", sans-serif;
+  --ow-font-ui: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ow-font-mono: "DM Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  position: relative;
+  min-height: 100dvh;
+  color: var(--ow-ink);
+  font-family: var(--ow-font-ui);
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+/* Weather-reactive lighting tokens */
+.ox-theme-clear .ow-shell,
+.ox-theme-clear.ow-shell {
+  --ow-accent: #5ee6ff;
+  --ow-accent-2: #f5c678;
+  --ow-accent-soft: rgba(94, 230, 255, 0.12);
+  --ow-accent-line: rgba(94, 230, 255, 0.36);
+}
+
+.ox-theme-cloudy .ow-shell,
+.ox-theme-cloudy.ow-shell {
+  --ow-accent: #a2d4e8;
+  --ow-accent-2: #7298b8;
+  --ow-accent-soft: rgba(162, 212, 232, 0.11);
+  --ow-accent-line: rgba(162, 212, 232, 0.3);
+}
+
+.ox-theme-rain .ow-shell,
+.ox-theme-rain.ow-shell {
+  --ow-accent: #62bcff;
+  --ow-accent-2: #3c7be0;
+  --ow-accent-soft: rgba(98, 188, 255, 0.13);
+  --ow-accent-line: rgba(98, 188, 255, 0.36);
+}
+
+.ox-theme-storm .ow-shell,
+.ox-theme-storm.ow-shell {
+  --ow-accent: #82c8ff;
+  --ow-accent-2: #5c7fc2;
+  --ow-accent-soft: rgba(130, 200, 255, 0.14);
+  --ow-accent-line: rgba(130, 200, 255, 0.4);
+}
+
+.ox-theme-snow .ow-shell,
+.ox-theme-snow.ow-shell {
+  --ow-accent: #cdeeff;
+  --ow-accent-2: #8bc2e8;
+  --ow-accent-soft: rgba(205, 238, 255, 0.13);
+  --ow-accent-line: rgba(205, 238, 255, 0.34);
+}
+
+.ox-theme-fog .ow-shell,
+.ox-theme-fog.ow-shell {
+  --ow-accent: #9dbdc9;
+  --ow-accent-2: #6b899e;
+  --ow-accent-soft: rgba(157, 189, 201, 0.12);
+  --ow-accent-line: rgba(157, 189, 201, 0.3);
+}
+
+/* Main workspace container */
+.ow-main {
+  position: relative;
+  z-index: 2;
+  width: min(1440px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 24px 0 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.ow-section-anchor {
+  scroll-margin-top: 90px;
+}
+
+/* Reusable aerospace panel */
+.ow-panel {
+  position: relative;
+  border: 1px solid var(--ow-border);
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(10, 20, 35, 0.78) 0%, rgba(5, 11, 21, 0.84) 100%);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  padding: 22px 24px;
+  overflow: hidden;
+}
+
+.ow-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  width: 96px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ow-accent), transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.ow-panel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.ow-panel-title-wrap h2 {
+  margin-top: 6px;
+  font-family: var(--ow-font-num);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1;
+  color: var(--ow-ink);
+}
+
+.ow-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ow-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 1.9px;
+  text-transform: uppercase;
+  color: var(--ow-accent);
+}
+
+.ow-kicker-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ow-accent);
+  box-shadow: 0 0 8px var(--ow-accent);
+  flex-shrink: 0;
+}
+
+.ow-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--ow-border);
+  border-radius: 999px;
+  background: rgba(8, 18, 32, 0.62);
+  font-family: var(--ow-font-mono);
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  color: var(--ow-ink-3);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ow-tag.measured {
+  border-color: rgba(68, 230, 180, 0.28);
+  color: var(--ow-ok);
+  background: rgba(68, 230, 180, 0.06);
+}
+
+.ow-tag.derived {
+  border-color: rgba(245, 189, 99, 0.28);
+  color: var(--ow-warm);
+  background: rgba(245, 189, 99, 0.06);
+}
+
+.ow-tag.sim {
+  border-color: rgba(84, 226, 255, 0.26);
+  color: var(--ow-accent);
+  background: rgba(84, 226, 255, 0.06);
+}
+
+.ow-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ow-ok);
+  box-shadow: 0 0 9px rgba(68, 230, 180, 0.85);
+  animation: owPulse 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.ow-live-dot.warn {
+  background: var(--ow-warm);
+  box-shadow: 0 0 9px rgba(245, 189, 99, 0.8);
+}
+
+.ow-live-dot.err {
+  background: var(--ow-alert);
+  box-shadow: 0 0 9px rgba(255, 112, 136, 0.8);
+}
+
+.ow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ow-border-hi);
+  border-radius: 8px;
+  background: rgba(12, 26, 44, 0.72);
+  color: var(--ow-ink-2);
+  font-family: var(--ow-font-mono);
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.ow-btn:hover:not(:disabled) {
+  border-color: var(--ow-accent);
+  background: var(--ow-accent-soft);
+  color: var(--ow-ink);
+  transform: translateY(-1px);
+}
+
+.ow-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.ow-btn-primary {
+  border-color: var(--ow-accent-line);
+  background: linear-gradient(110deg, rgba(24, 108, 178, 0.42), rgba(84, 226, 255, 0.18));
+  color: var(--ow-ink);
+}
+
+.ow-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 0 22px var(--ow-accent-soft);
+}
+
+/* ==========================================================================
+   1. NAVBAR (.ow-nav)
+   ========================================================================== */
+
+.ow-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 clamp(16px, 3.6vw, 48px);
+  background: rgba(4, 9, 17, 0.84);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--ow-border);
+}
+
+.ow-nav::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ow-accent), transparent);
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.ow-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.ow-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ow-accent-line);
+  background: linear-gradient(145deg, rgba(16, 48, 82, 0.72), rgba(5, 13, 24, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 18px var(--ow-accent-soft);
+}
+
+.ow-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.ow-brand-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ow-font-brand);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: var(--ow-ink);
+}
+
+.ow-brand-title span {
+  color: var(--ow-accent);
+}
+
+.ow-brand-omega {
+  padding: 2px 6px;
+  border: 1px solid var(--ow-accent-line);
+  border-radius: 3px;
+  background: var(--ow-accent-soft);
+  font-family: var(--ow-font-mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: var(--ow-accent);
+}
+
+.ow-brand-sub {
+  margin-top: 5px;
+  font-family: var(--ow-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 1.5px;
+  color: var(--ow-ink-3);
+}
+
+.ow-nav-links {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 4px;
+}
+
+.ow-nav-link {
+  position: relative;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  font-family: var(--ow-font-mono);
+  font-size: 10px;
+  letter-spacing: 1.25px;
+  color: var(--ow-ink-3);
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.ow-nav-link:hover,
+.ow-nav-link.active {
+  color: var(--ow-ink);
+}
+
+.ow-nav-link svg {
+  opacity: 0.78;
+}
+
+.ow-nav-link.active svg {
+  color: var(--ow-accent);
+  opacity: 1;
+}
+
+.ow-nav-indicator {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ow-accent-2), var(--ow-accent));
+  box-shadow: 0 0 10px var(--ow-accent);
+}
+
+.ow-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.ow-nav-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--ow-border);
+  border-radius: 7px;
+  background: rgba(9, 19, 34, 0.65);
+  font-family: var(--ow-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  color: var(--ow-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ow-nav-clock svg {
+  color: var(--ow-accent);
+}
+
+.ow-nav-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 1px solid var(--ow-border);
+  border-radius: 999px;
+  background: rgba(9, 19, 34, 0.56);
+  font-family: var(--ow-font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--ow-ink-2);
+  white-space: nowrap;
+}
+
+.ow-nav-iconbtn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ow-border);
+  border-radius: 8px;
+  background: rgba(9, 19, 34, 0.72);
+  color: var(--ow-accent);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.ow-nav-iconbtn:hover:not(:disabled) {
+  border-color: var(--ow-accent-line);
+  background: var(--ow-accent-soft);
+  color: var(--ow-ink);
+}
+
+.ow-nav-iconbtn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.ow-nav-toggle {
+  display: none;
+}
+
+/* ==========================================================================
+   2. COMMAND SEARCH BAR (.ow-search-bar)
+   ========================================================================== */
+
+.ow-search-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  padding: 12px 16px;
+  border: 1px solid var(--ow-border);
+  border-radius: 12px;
+  background: rgba(6, 14, 25, 0.72);
+  backdrop-filter: blur(12px);
+}
+
+.ow-search-slot {
+  flex: 1 1 340px;
+  min-width: 240px;
+  max-width: 520px;
+}
+
+.ow-quick-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 320px;
+  justify-content: flex-end;
+}
+
+.ow-quick-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 4px;
+  font-family: var(--ow-font-mono);
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  color: var(--ow-ink-4);
+}
+
+.ow-quick-chip {
+  padding: 5px 11px;
+  border: 1px solid var(--ow-border);
+  border-radius: 999px;
+  background: rgba(10, 21, 36, 0.62);
+  font-family: var(--ow-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.6px;
+  color: var(--ow-ink-2);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.ow-quick-chip:hover,
+.ow-quick-chip.active {
+  border-color: var(--ow-accent-line);
+  background: var(--ow-accent-soft);
+  color: var(--ow-accent);
+}
+
+.ow-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 189, 99, 0.36);
+  background: rgba(245, 189, 99, 0.08);
+  color: var(--ow-warm);
+  font-family: var(--ow-font-mono);
+  font-size: 11px;
+}
+
+/* SearchBar component refinement (preserves .ox-search-* DOM hooks) */
+.ox-search-wrapper {
+  position: relative;
+  width: 100%;
+  z-index: 40;
+}
+
+.ox-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--ow-border-hi);
+  border-radius: 9px;
+  background: rgba(4, 11, 21, 0.86);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ox-search-box:focus-within {
+  border-color: var(--ow-accent);
+  background: rgba(7, 17, 30, 0.96);
+  box-shadow: 0 0 0 3px var(--ow-accent-soft);
+}
+
+.ox-search-icon {
+  color: var(--ow-accent);
+  flex-shrink: 0;
+}
+
+.ox-search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ow-ink);
+  font-size: 13.5px;
+}
+
+.ox-search-box input::placeholder {
+  color: var(--ow-ink-4);
+}
+
+.ox-search-clear {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ow-ink-3);
+}
+
+.ox-search-clear:hover {
+  color: var(--ow-ink);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ox-search-kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--ow-border);
+  border-radius: 4px;
+  font-family: var(--ow-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.6px;
+  color: var(--ow-ink-4);
+}
+
+.ox-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  padding: 6px;
+  border: 1px solid var(--ow-accent-line);
+  border-radius: 10px;
+  background: rgba(5, 13, 24, 0.97);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.6);
+  max-height: 310px;
+  overflow-y: auto;
+  z-index: 80;
+}
+
+.ox-search-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.ox-search-option:hover,
+.ox-search-option.highlighted {
+  background: var(--ow-accent-soft);
+  border-color: rgba(84, 226, 255, 0.24);
+}
+
+.ox-search-option svg {
+  color: var(--ow-accent);
+  flex-shrink: 0;
+}
+
+.ox-search-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.ox-search-option-text strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ow-ink);
+}
+
+.ox-search-option-text small {
+  font-size: 11px;
+  color: var(--ow-ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ox-search-coords {
+  font-family: var(--ow-font-mono);
+  font-size: 9px;
+  color: var(--ow-ink-4);
+  white-space: nowrap;
+}
+
+.ox-search-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--ow-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.7px;
+  border: 1px solid rgba(68, 230, 180, 0.34);
+  color: var(--ow-ok);
+  background: rgba(68, 230, 180, 0.08);
+  flex-shrink: 0;
+}
+
+.ox-search-empty {
+  padding: 16px 12px;
+  text-align: center;
+  font-family: var(--ow-font-mono);
+  font-size: 11px;
+  color: var(--ow-ink-3);
+}
+
+/* ==========================================================================
+   3. WEATHER HERO (.ow-hero)
+   ========================================================================== */
+
+.ow-hero {
+  position: relative;
+  border: 1px solid var(--ow-accent-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 56% 78% at 78% 48%, var(--ow-accent-soft), transparent 68%),
+    linear-gradient(128deg, rgba(8, 19, 34, 0.9) 0%, rgba(4, 11, 21, 0.92) 60%, rgba(6, 16, 30, 0.94) 100%);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.ow-hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 6%;
+  right: 45%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ow-accent), transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Subtle condition-driven interior wash inside the hero */
+.ow-hero-atmos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.ow-hero.mood-clear .ow-hero-atmos {
+  background: radial-gradient(circle 420px at 88% 8%, rgba(245, 198, 120, 0.16), transparent 66%);
+}
+
+.ow-hero.mood-rain .ow-hero-atmos,
+.ow-hero.mood-storm .ow-hero-atmos {
+  background: radial-gradient(ellipse 65% 55% at 74% 18%, rgba(84, 152, 232, 0.2), transparent 68%);
+}
+
+.ow-hero.mood-snow .ow-hero-atmos {
+  background: radial-gradient(ellipse 65% 50% at 78% 20%, rgba(208, 238, 255, 0.16), transparent 66%);
+}
+
+.ow-hero.mood-fog .ow-hero-atmos,
+.ow-hero.mood-cloudy .ow-hero-atmos {
+  background: radial-gradient(ellipse 75% 48% at 72% 40%, rgba(146, 184, 210, 0.13), transparent 70%);
+}
+
+.ow-hero-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px 28px;
+  border-bottom: 1px solid rgba(146, 198, 232, 0.1);
+}
+
+.ow-hero-top-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ow-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(280px, 0.9fr);
+  align-items: center;
+  gap: 28px;
+  padding: 28px 34px 26px;
+}
+
+.ow-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ow-hero-location-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ow-hero-city {
+  font-family: var(--ow-font-num);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 0.98;
+  color: var(--ow-ink);
+}
+
+.ow-hero-region {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-family: var(--ow-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.9px;
+  color: var(--ow-ink-3);
+}
+
+.ow-hero-region span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ow-hero-region svg {
+  color: var(--ow-accent);
+}
+
+.ow-hero-temp-band {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  margin-top: 4px;
+}
+
+.ow-hero-temp {
+  font-family: var(--ow-font-num);
+  font-size: clamp(82px, 10.5vw, 142px);
+  font-weight: 700;
+  line-height: 0.84;
+  letter-spacing: -2.5px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 18%, #cfe8fa 72%, #7bb2d8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.42));
+}
+
+.ow-hero-temp sup {
+  font-size: 0.34em;
+  color: var(--ow-accent);
+  -webkit-text-fill-color: var(--ow-accent);
+  vertical-align: top;
+  margin-left: 4px;
+  letter-spacing: 0;
+}
+
+.ow-hero-cond-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+}
+
+.ow-hero-condition {
+  font-family: var(--ow-font-num);
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  line-height: 1.05;
+  color: var(--ow-ink);
+}
+
+.ow-hero-desc {
+  font-size: 13px;
+  color: var(--ow-ink-3);
+  max-width: 360px;
+}
+
+.ow-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(146, 198, 232, 0.12);
+}
+
+.ow-hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(6, 15, 27, 0.56);
+  border: 1px solid rgba(146, 198, 232, 0.1);
+}
+
+.ow-hero-stat span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--ow-font-mono);
+  font-size: 9px;
+  letter-spacing: 1.1px;
+  color: var(--ow-ink-3);
+}
+
+.ow-hero-stat span svg {
+  color: var(--ow-accent);
+}
+
+.ow-hero-stat strong {
+  font-family: var(--ow-font-num);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--ow-ink);
+}
+
+/* Right: Atmospheric Radar Visualizer */
+.ow-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ow-radar {
+  position: relative;
+  width: min(300px, 100%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.ow-radar-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(110, 210, 240, 0.2);
+  pointer-events: none;
+}
+
+.ow-radar-ring.outer {
+  inset: 2%;
+  border-style: dashed;
+  border-color: rgba(110, 210, 240, 0.28);
+  animation: owSpin 46s linear infinite;
+}
+
+.ow-radar-ring.ticks {
+  inset: 7%;
+  border: 0;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(110, 224, 255, 0.45) 0deg 1deg,
+    transparent 1deg 15deg
+  );
+  mask-image: radial-gradient(circle, transparent 0 65%, #000 66% 70%, transparent 71%);
+  opacity: 0.48;
+}
+
+.ow-radar-ring.mid {
+  inset: 19%;
+  border-color: var(--ow-accent-line);
+  box-shadow: inset 0 0 24px var(--ow-accent-soft);
+}
+
+.ow-radar-ring.inner {
+  inset: 34%;
+  border-style: dotted;
+  border-color: rgba(120, 198, 236, 0.34);
+  animation: owSpinRev 28s linear infinite;
+}
+
+.ow-radar-cross {
+  position: absolute;
+  background: rgba(100, 206, 238, 0.13);
+  pointer-events: none;
+}
+
+.ow-radar-cross.h { width: 90%; height: 1px; }
+.ow-radar-cross.v { height: 90%; width: 1px; }
+
+.ow-radar-sweep {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 290deg,
+    rgba(84, 226, 255, 0.05) 320deg,
+    rgba(84, 226, 255, 0.24) 356deg,
+    transparent 360deg
+  );
+  animation: owSpin 7s linear infinite;
+  pointer-events: none;
+}
+
+.ow-radar-pulse {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  border: 1px solid var(--ow-accent-line);
+  animation: owPulseExpand 3.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.ow-radar-cardinal {
+  position: absolute;
+  font-family: var(--ow-font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--ow-ink-4);
+}
+
+.ow-radar-cardinal.n { top: -4px; left: 50%; transform: translateX(-50%); color: var(--ow-accent); }
+.ow-radar-cardinal.s { bottom: -4px; left: 50%; transform: translateX(-50%); }
+.ow-radar-cardinal.e { right: -2px; top: 50%; transform: translateY(-50%); }
+.ow-radar-cardinal.w { left: -2px; top: 50%; transform: translateY(-50%); }
+
+.ow-radar-wind-pointer {
+  position: absolute;
+  inset: 8%;
+  pointer-events: none;
+  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ow-radar-wind-tip {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 10px solid var(--ow-warm);
+  filter: drop-shadow(0 0 6px rgba(245, 189, 99, 0.7));
+}
+
+.ow-radar-core {
+  position: relative;
+  z-index: 2;
+  width: 106px;
+  height: 106px;
+  border-radius: 26px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ow-accent-line);
+  background: radial-gradient(circle at 30% 24%, rgba(120, 224, 255, 0.22), rgba(7, 22, 40, 0.94) 74%);
+  color: var(--ow-accent);
+  box-shadow: 0 0 36px var(--ow-accent-soft), inset 0 0 22px rgba(84, 226, 255, 0.14);
+}
+
+.ow-radar-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--ow-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 1px;
+  color: var(--ow-ink-3);
+}
+
+.ow-radar-caption b {
+  color: var(--ow-ink-2);
+  font-weight: 500;
+}
+
+.ow-hero-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 11px 28px;
+  border-top: 1px solid rgba(146, 198, 232, 0.1);
+  background: rgba(3, 9, 17, 0.56);
+  font-family: var(--ow-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  color: var(--ow-ink-4);
+}
+
+.ow-hero-footer strong {
+  color: var(--ow-ink-2);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   4. WEATHER METRICS TELEMETRY GRID (.ow-metrics-grid)
+   ========================================================================== */
+
+.ow-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ow-metric-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--ow-border);
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(11, 22, 38, 0.78), rgba(6, 13, 24, 0.84));
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+.ow-metric-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44%;
+  height: 2px;
+  background: var(--m-accent, var(--ow-accent));
+  opacity: 0.72;
+}
+
+.ow-metric-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--ow-border-hi);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+}
+
+.ow-metric-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ow-metric-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--m-accent, var(--ow-accent));
+}
+
+.ow-metric-code {
+  font-family: var(--ow-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 1.3px;
+  color: var(--ow-ink-4);
+}
+
+.ow-metric-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ow-metric-val {
+  font-family: var(--ow-font-num);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 0.96;
+  font-variant-numeric: tabular-nums;
+  color: var(--ow-ink);
+}
+
+.ow-metric-val small {
+  margin-left: 5px;
+  font-family: var(--ow-font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ow-ink-3);
+}
+
+.ow-metric-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ow-ink-2);
+}
+
+.ow-metric-desc {
+  font-size: 11.5px;
+  color: var(--ow-ink-3);
+  line-height: 1.35;
+}
+
+.ow-metric-bar {
+  height: 3px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(146, 198, 232, 0.14);
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.ow-metric-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--m-accent, var(--ow-accent));
+  transition: width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ow-metric-bar.uv > span {
+  background: linear-gradient(90deg, #44e6b4, #f5c36b, #ff7e5f, #ff5e84);
+}
+
+.ow-compass-mini {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. FORECAST SECTION (HOURLY + 5-DAY)
+   ========================================================================== */
+
+.ow-forecast-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.ow-hourly-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(146, 198, 232, 0.11);
+  background: rgba(5, 13, 24, 0.56);
+  font-family: var(--ow-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.9px;
+  color: var(--ow-ink-3);
+}
+
+.ow-hourly-selected strong {
+  color: var(--ow-accent);
+  font-weight: 500;
+}
+
+.ow-hourly-scroll {
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+}
+
+.ow-hourly-rail {
+  display: flex;
+  gap: 10px;
+  min-width: max-content;
+}
+
+.ow-hour-card {
+  width: 92px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border: 1px solid var(--ow-border);
+  border-radius: 10px;
+  background: rgba(8, 18, 32, 0.68);
+  color: inherit;
+  transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.ow-hour-card.is-night {
+  background: rgba(6, 12, 26, 0.82);
+  border-color: rgba(118, 146, 206, 0.16);
+}
+
+.ow-hour-card.is-day {
+  background: linear-gradient(180deg, rgba(16, 32, 52, 0.72), rgba(8, 18, 32, 0.74));
+}
+
+.ow-hour-card:hover {
+  border-color: var(--ow-border-hi);
+  transform: translateY(-2px);
+}
+
+.ow-hour-card.active {
+  border-color: var(--ow-accent);
+  background: linear-gradient(180deg, var(--ow-accent-soft), rgba(7, 17, 31, 0.92));
+  box-shadow: 0 0 18px rgba(84, 226, 255, 0.14);
+}
+
+.ow-hour-time {
+  font-family: var(--ow-font-mono);
+  font-size: 10px;
+  color: var(--ow-ink-3);
+}
+
+.ow-hour-card.active .ow-hour-time {
+  color: var(--ow-accent);
+}
+
+.ow-hour-phase {
+  font-family: var(--ow-font-mono);
+  font-size: 8px;
+  letter-spacing: 0.9px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(245, 189, 99, 0.1);
+  color: var(--ow-warm);
+}
+
+.ow-hour-card.is-night .ow-hour-phase {
+  background: rgba(130, 160, 232, 0.14);
+  color: #a6c0f5;
+}
+
+.ow-hour-icon {
+  color: var(--ow-accent);
+}
+
+.ow-hour-card.is-night .ow-hour-icon {
+  color: #a9c4f8;
+}
+
+.ow-hour-temp {
+  font-family: var(--ow-font-num);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ow-ink);
+}
+
+.ow-hour-rain {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--ow-font-mono);
+  font-size: 9.5px;
+  color: var(--ow-cool);
+}
+
+/* Five-day list */
+.ow-daily-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ow-daily-row {
+  display: grid;
+  grid-template-columns: 92px 32px minmax(0, 1fr) 48px 142px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.ow-daily-row + .ow-daily-row {
+  border-top: 1px solid rgba(146, 198, 232, 0.08);
+}
+
+.ow-daily-row:hover {
+  background: rgba(84, 226, 255, 0.05);
+  border-color: rgba(84, 226, 255, 0.18);
+}
+
+.ow-daily-day strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ow-ink);
+}
+
+.ow-daily-day span {
+  font-family: var(--ow-font-mono);
+  font-size: 9.5px;
+  color: var(--ow-ink-4);
+}
+
+.ow-daily-icon {
+  display: grid;
+  place-items: center;
+  color: var(--ow-accent);
+}
+
+.ow-daily-cond {
+  font-size: 12.5px;
+  color: var(--ow-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ow-daily-rain {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--ow-font-mono);
+  font-size: 9.5px;
+  color: var(--ow-cool);
+  justify-content: flex-end;
+}
+
+.ow-daily-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ow-font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ow-daily-range .low { color: var(--ow-ink-3); min-width: 24px; text-align: right; }
+.ow-daily-range .high { color: var(--ow-ink); min-width: 24px; }
+
+.ow-range-track {
+  position: relative;
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(146, 198, 232, 0.14);
+  overflow: hidden;
+}
+
+.ow-range-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4b9bff, var(--ow-accent), var(--ow-warm));
+}
+
+/* ==========================================================================
+   6. WEATHER INTELLIGENCE SECTION (.ow-intel-*)
+   ========================================================================== */
+
+.ow-intel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ow-intel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--ow-border);
+  border-radius: 12px;
+  background: rgba(6, 14, 25, 0.64);
+}
+
+.ow-intel-card.full {
+  grid-column: 1 / -1;
+}
+
+.ow-intel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ow-intel-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ow-font-num);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ow-ink);
+}
+
+.ow-intel-head h3 svg {
+  color: var(--ow-accent);
+}
+
+.ow-intel-summary {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ow-ink-2);
+}
+
+.ow-intel-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ow-intel-chip {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(146, 198, 232, 0.1);
+  background: rgba(9, 19, 34, 0.62);
+}
+
+.ow-intel-chip span {
+  display: block;
+  font-family: var(--ow-font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--ow-ink-4);
+}
+
+.ow-intel-chip strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--ow-font-num);
+  font-size: 20px;
+  color: var(--ow-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ow-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ow-chart-svg {
+  width: 100%;
+  min-width: 320px;
+  height: 168px;
+  display: block;
+}
+
+/* Solar Arc (SunriseSunset.jsx) */
+.ow-solar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ow-solar-svg {
+  width: 100%;
+  max-height: 150px;
+  display: block;
+}
+
+.ow-solar-times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ow-solar-item {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(9, 19, 34, 0.6);
+  border: 1px solid rgba(146, 198, 232, 0.1);
+  text-align: center;
+}
+
+.ow-solar-item span {
+  display: block;
+  font-family: var(--ow-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 1.1px;
+  color: var(--ow-ink-4);
+}
+
+.ow-solar-item strong {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--ow-font-num);
+  font-size: 18px;
+  color: var(--ow-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   7. SKELETON LOADING & ERROR STATE
+   ========================================================================== */
+
+.ow-skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ow-skel {
+  border-radius: 14px;
+  border: 1px solid var(--ow-border);
+  background: linear-gradient(
+    90deg,
+    rgba(9, 20, 35, 0.72) 25%,
+    rgba(22, 42, 68, 0.68) 50%,
+    rgba(9, 20, 35, 0.72) 75%
+  );
+  background-size: 200% 100%;
+  animation: owShimmer 1.6s linear infinite;
+}
+
+.ow-skel.hero { height: 340px; }
+.ow-skel.metrics { height: 180px; }
+.ow-skel.forecast { height: 280px; }
+
+/* ==========================================================================
+   8. FOOTER
+   ========================================================================== */
+
+.ow-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 18px 4px 6px;
+  border-top: 1px solid var(--ow-border);
+  font-family: var(--ow-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 1.1px;
+  color: var(--ow-ink-4);
+}
+
+.ow-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ow-accent);
+}
+
+.ow-footer-brand strong {
+  font-family: var(--ow-font-brand);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--ow-ink-2);
+}
+
+.ow-footer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ow-quality-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ow-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(8, 17, 30, 0.72);
+}
+
+.ow-quality-label {
+  padding: 4px 8px;
+  font-size: 8.5px;
+  color: var(--ow-ink-4);
+  border-right: 1px solid var(--ow-border);
+}
+
+.ow-quality-btn {
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ow-ink-3);
+  font-family: var(--ow-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.8px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.ow-quality-btn:hover,
+.ow-quality-btn.active {
+  background: var(--ow-accent-soft);
+  color: var(--ow-accent);
+}
+
+.ow-replay-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--ow-border-hi);
+  border-radius: 6px;
+  background: rgba(10, 22, 38, 0.72);
+  color: var(--ow-ink-2);
+  font-family: var(--ow-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 1px;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.ow-replay-btn:hover {
+  border-color: var(--ow-accent);
+  background: var(--ow-accent-soft);
+  color: var(--ow-accent);
+}
+
+/* Keyframes */
+@keyframes owPulse { 50% { opacity: 0.35; } }
+@keyframes owSpin { to { transform: rotate(360deg); } }
+@keyframes owSpinRev { to { transform: rotate(-360deg); } }
+@keyframes owPulseExpand {
+  0% { transform: scale(0.75); opacity: 0.65; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes owShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ==========================================================================
+   9. RESPONSIVE BREAKPOINTS (1920 -> 1366 -> 1024 -> 768 -> 390 -> 360)
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  .ow-nav-clock {
+    display: none;
+  }
+
+  .ow-forecast-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ow-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .ow-hero-grid {
+    grid-template-columns: 1fr;
+    padding: 24px 22px;
+  }
+
+  .ow-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ow-hero-right {
+    padding-top: 8px;
+  }
+
+  .ow-intel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ow-quick-wrap {
+    justify-content: flex-start;
+  }
+
+  .ow-nav-status {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .ow-nav-links {
+    display: none;
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 16px 14px;
+    background: rgba(4, 10, 18, 0.98);
+    border-bottom: 1px solid var(--ow-border);
+  }
+
+  .ow-nav-links.open {
+    display: flex;
+  }
+
+  .ow-nav-link {
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  .ow-nav-indicator {
+    left: 0;
+    right: auto;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    height: auto;
+  }
+
+  .ow-nav-toggle {
+    display: grid;
+  }
+}
+
+@media (max-width: 680px) {
+  .ow-main {
+    width: calc(100% - 24px);
+    padding: 16px 0 28px;
+    gap: 16px;
+  }
+
+  .ow-panel {
+    padding: 16px 14px;
+  }
+
+  .ow-hero-topbar,
+  .ow-hero-footer {
+    padding: 12px 16px;
+  }
+
+  .ow-hero-grid {
+    padding: 18px 16px;
+    gap: 20px;
+  }
+
+  .ow-hero-temp {
+    font-size: clamp(68px, 19vw, 96px);
+  }
+
+  .ow-radar {
+    width: min(236px, 76vw);
+  }
+
+  .ow-radar-core {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+  }
+
+  .ow-daily-row {
+    grid-template-columns: 78px 28px minmax(0, 1fr) 44px;
+    gap: 8px;
+  }
+
+  .ow-daily-range {
+    grid-column: 1 / -1;
+    padding-top: 2px;
+  }
+
+  .ow-intel-highlights {
+    grid-template-columns: 1fr;
+  }
+
+  .ow-solar-times {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ow-brand-sub {
+    display: none;
+  }
+
+  .ow-brand-omega {
+    display: none;
+  }
+
+  .ow-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ow-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ow-search-kbd {
+    display: none;
+  }
+
+  .ox-search-coords {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ow-radar-ring,
+  .ow-radar-sweep,
+  .ow-radar-pulse,
+  .ow-live-dot,
+  .ow-skel {
+    animation: none !important;
+  }
+}
