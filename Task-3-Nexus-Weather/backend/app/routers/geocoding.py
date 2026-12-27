@@ -9,7 +9,7 @@ from app.database import get_db
 from app.models import SearchHistory
 from app.schemas import CacheMeta, GeocodingSearchResponse, ReverseGeocodingResponse
 from app.security import USER_ID_PATTERN
-from app.services.open_meteo import reverse_geocode, search_locations
+from app.services.openweather import reverse_geocode, search_locations
 
 router = APIRouter(prefix="/api/geocoding", tags=["geocoding"])
 

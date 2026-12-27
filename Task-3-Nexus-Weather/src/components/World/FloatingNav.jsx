@@ -87,7 +87,7 @@ function FloatingNav({
           </nav>
 
           <div className="at-nav-actions">
-            <div className="at-live-chip" title="Open-Meteo live status & local time">
+            <div className="at-live-chip" title="OpenWeatherMap live status & local time">
               <span className={dotClass} aria-hidden="true" />
               <span className="at-clock-txt">{clock}</span>
             </div>

@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     environment: str = "development"
     app_name: str = "NEXUS WEATHER — OMEGA X API"
-    app_version: str = "1.0.0"
+    app_version: str = "1.1.0"
 
     database_url: str = "sqlite:///./nexus_weather.db"
     cors_origins: str = (
@@ -23,10 +23,14 @@ class Settings(BaseSettings):
         "http://localhost:4173,http://127.0.0.1:4173"
     )
 
-    open_meteo_forecast_url: str = "https://api.open-meteo.com/v1/forecast"
-    open_meteo_geocoding_url: str = "https://geocoding-api.open-meteo.com/v1/search"
-    open_meteo_air_quality_url: str = "https://air-quality-api.open-meteo.com/v1/air-quality"
-    nominatim_reverse_url: str = "https://nominatim.openstreetmap.org/reverse"
+    # OpenWeatherMap API key — NEVER hardcode or commit a real key
+    openweather_api_key: str = ""
+
+    openweather_current_url: str = "https://api.openweathermap.org/data/2.5/weather"
+    openweather_forecast_url: str = "https://api.openweathermap.org/data/2.5/forecast"
+    openweather_geocoding_url: str = "https://api.openweathermap.org/geo/1.0/direct"
+    openweather_reverse_geocoding_url: str = "https://api.openweathermap.org/geo/1.0/reverse"
+    openweather_air_pollution_url: str = "https://api.openweathermap.org/data/2.5/air_pollution"
     http_timeout_seconds: float = 12.0
 
     cache_ttl_current: int = 300
@@ -47,7 +51,7 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def normalize_postgres_url(cls, value: str) -> str:
-        # Render / Heroku legacy postgres:// -> postgresql+psycopg://
+        # Render / Neon / Heroku legacy postgres:// -> postgresql+psycopg://
         if value.startswith("postgres://"):
             return value.replace("postgres://", "postgresql+psycopg://", 1)
         if value.startswith("postgresql://"):
@@ -56,8 +60,7 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> List[str]:
-        origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
-        return origins
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
 
 @lru_cache

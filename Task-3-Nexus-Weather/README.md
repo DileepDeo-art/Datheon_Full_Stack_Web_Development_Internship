@@ -1,6 +1,6 @@
 # NEXUS WEATHER — OMEGA X
 
-A full-stack global atmospheric intelligence platform pairing a full-bleed React + Vite editorial frontend and cinematic Three.js intro with a modular **FastAPI** backend backed by **Open-Meteo** (Forecast, Geocoding, and Air Quality), **OpenStreetMap Nominatim** reverse geocoding, SQLAlchemy persistence (**SQLite** locally / **PostgreSQL** in production), single-flight TTL caching, and derived atmospheric analytics.
+A full-stack global atmospheric intelligence platform pairing a full-bleed React + Vite editorial frontend and cinematic Three.js intro with a modular **FastAPI** backend backed by **OpenWeatherMap** (Current Weather 2.5, 5-Day / 3-Hour Forecast, Geocoding 1.0 Direct & Reverse, and Air Pollution 2.5), SQLAlchemy persistence (**SQLite** locally / **Neon PostgreSQL** in production), shared HTTPX connection pooling, single-flight TTL caching, and derived atmospheric analytics.
 
 ---
 
@@ -19,7 +19,7 @@ Task-3-Nexus-Weather/
 │   │   ├── security.py          # Anonymous X-User-Id validation & sliding-window IP rate limiter
 │   │   ├── services/
 │   │   │   ├── weather_codes.py # WMO interpretation, compass bearings, sun/hour formatters
-│   │   │   ├── open_meteo.py    # HTTPX client for Forecast, Geocoding, Air Quality & Nominatim reverse
+│   │   │   ├── openweather.py   # Shared HTTPX client for OpenWeatherMap Weather, Forecast, Geo & Air Pollution
 │   │   │   └── analytics.py     # Derived insights strictly separated from measured API values
 │   │   └── routers/
 │   │       ├── health.py        # GET /api/health, /api/system/status
@@ -67,12 +67,12 @@ Task-3-Nexus-Weather/
 | ------ | ---- | ------- |
 | `GET` | `/api/health` | Liveness probe |
 | `GET` | `/api/system/status` | DB status, cache stats, providers (`?probe=true` checks upstream reachability) |
-| `GET` | `/api/geocoding/search?q=&count=` | Global city search (24h cache, optional `record_history=true`) |
-| `GET` | `/api/geocoding/reverse?lat=&lon=` | Reverse geocoding via Nominatim with graceful fallback |
-| `GET` | `/api/weather/current?lat=&lon=` | Current weather + derived analytics (300s cache) |
-| `GET` | `/api/weather/hourly?lat=&lon=&hours=12` | Hourly outlook + trends (900s cache) |
-| `GET` | `/api/weather/forecast?lat=&lon=&days=5` | 5-day forecast + daily summary (1800s cache) |
-| `GET` | `/api/air-quality?lat=&lon=` | US/EU AQI, PM2.5, PM10, O₃, NO₂, CO, SO₂, dust (900s cache) |
+| `GET` | `/api/geocoding/search?q=&count=` | Global city search via OWM Geo 1.0 (24h cache, limit 1–5, optional `record_history=true`) |
+| `GET` | `/api/geocoding/reverse?lat=&lon=` | Reverse geocoding via OWM Geo 1.0 with graceful fallback |
+| `GET` | `/api/weather/current?lat=&lon=` | Current weather + derived analytics (300s cache, reuses cached forecast for high/low) |
+| `GET` | `/api/weather/hourly?lat=&lon=&hours=12` | 3-hour forecast timeline + trends (shared 900s forecast cache) |
+| `GET` | `/api/weather/forecast?lat=&lon=&days=5` | 5-day daily forecast aggregated from 3-hour data (shared forecast cache) |
+| `GET` | `/api/air-quality?lat=&lon=` | OWM AQI (1–5), PM2.5, PM10, O₃, NO₂, CO, SO₂, NH₃ (900s cache) |
 | `GET` | `/api/favorites` | List saved cities (`X-User-Id` required) |
 | `POST` | `/api/favorites` | Save a city (`X-User-Id` required, idempotent per rounded coords) |
 | `DELETE` | `/api/favorites/{id}` | Remove a saved city owned by `X-User-Id` |
@@ -123,12 +123,13 @@ cd Task-3-Nexus-Weather\backend
 
 ### Backend → Render
 1. Connect the repository and point **Root Directory** to `Task-3-Nexus-Weather/backend` (or apply `backend/render.yaml`).
-2. Uncomment `psycopg[binary]>=3.2.0` in `requirements.txt` for PostgreSQL.
+2. `psycopg[binary]>=3.2.0` is included in `requirements.txt` for Neon PostgreSQL.
 3. Build command: `pip install -r requirements.txt`
 4. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-5. Set environment variables:
+5. Set environment variables in Render Dashboard:
    - `ENVIRONMENT=production`
-   - `DATABASE_URL=postgresql+psycopg://...` (persistent Postgres DB)
+   - `OPENWEATHER_API_KEY=<your-openweathermap-api-key>`
+   - `DATABASE_URL=postgresql://...` (Neon Postgres connection string)
    - `CORS_ORIGINS=https://your-vercel-app.vercel.app`
 
 ### Frontend → Vercel
@@ -140,5 +141,7 @@ cd Task-3-Nexus-Weather\backend
 
 ## Known Limitations
 * In-memory cache and rate limiter are per-process; multi-worker deployments should swap in Redis.
-* Open-Meteo does not provide reverse geocoding natively, so `/api/geocoding/reverse` uses OpenStreetMap Nominatim with a coordinate fallback.
+* OpenWeatherMap 2.5 free tier provides 3-hour forecast intervals (not 1-hour), and does not supply UV index or dew point directly — those fields return `null` rather than fabricated values.
+* OpenWeatherMap `/geo/1.0/direct` caps suggestions at 5 results per query.
+* OpenWeatherMap returns AQI on a `1–5` scale (`Good` → `Very Poor`); `us_aqi` and `european_aqi` are kept `null` instead of fabricated.
 * Anonymous `X-User-Id` headers separate browser preferences without user authentication.

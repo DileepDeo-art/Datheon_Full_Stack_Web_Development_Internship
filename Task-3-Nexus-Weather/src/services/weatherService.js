@@ -215,6 +215,7 @@ export async function fetchWeatherForLocation(location, { signal, refresh = fals
       airQuality: aqiRes?.available
         ? {
             available: true,
+            owmAqi: aqiRes.metrics?.owm_aqi ?? null,
             usAqi: aqiRes.metrics?.us_aqi ?? null,
             europeanAqi: aqiRes.metrics?.european_aqi ?? null,
             pm25: aqiRes.metrics?.pm2_5 ?? null,
@@ -222,13 +223,17 @@ export async function fetchWeatherForLocation(location, { signal, refresh = fals
             ozone: aqiRes.metrics?.ozone ?? null,
             no2: aqiRes.metrics?.nitrogen_dioxide ?? null,
             co: aqiRes.metrics?.carbon_monoxide ?? null,
+            so2: aqiRes.metrics?.sulphur_dioxide ?? null,
+            nh3: aqiRes.metrics?.ammonia ?? null,
             category: aqiRes.metrics?.category ?? null,
             units: aqiRes.units || {},
             cacheStatus: aqiRes.cache?.status || "miss",
           }
         : { available: false },
-      source: curRes.source || "Open-Meteo",
-      model: curRes.model || "best_match",
+      forecastInterval: hourlyRes.interval || "3h",
+      timezoneOffsetSeconds: curRes.timezone_offset_seconds ?? null,
+      source: curRes.source || "OpenWeatherMap",
+      model: curRes.model || "weather_2.5",
       cache: cacheMeta,
       isLive: Boolean(cacheMeta.is_live),
       isStale: Boolean(cacheMeta.is_stale),

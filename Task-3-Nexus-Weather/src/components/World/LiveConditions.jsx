@@ -136,7 +136,7 @@ function LiveConditions({ data }) {
           <div className="at-sec-eyebrow">01 / Live Conditions</div>
           <h2 className="at-sec-title">Atmospheric Snapshot</h2>
         </div>
-        <span className="at-sec-tag ok">MEASURED · OPEN-METEO</span>
+        <span className="at-sec-tag ok">MEASURED · OPENWEATHERMAP</span>
       </div>
 
       <div className="at-cond-grid">

@@ -37,7 +37,10 @@ function classifyErrorType(error) {
     error.code === "NETWORK" ||
     error.code === "TIMEOUT" ||
     error.code === "RATE_LIMIT" ||
-    error.code === "INVALID_DATA"
+    error.code === "INVALID_DATA" ||
+    error.code === "INVALID_API_KEY" ||
+    error.code === "MISSING_API_KEY" ||
+    error.code === "UPSTREAM_HTTP"
   ) {
     return "network";
   }
@@ -45,7 +48,9 @@ function classifyErrorType(error) {
 }
 
 function getErrorTitle(error, queryLabel) {
-  if (error?.code === "RATE_LIMIT") return "API Rate Limit Reached";
+  if (error?.code === "MISSING_API_KEY") return "Weather API Key Missing";
+  if (error?.code === "INVALID_API_KEY") return "Weather API Unauthorized";
+  if (error?.code === "RATE_LIMIT") return "API Quota / Rate Limit Reached";
   if (error?.code === "TIMEOUT") return "Request Timed Out";
   if (error?.code === "NETWORK") return "Backend Unreachable";
   if (error?.code === "INVALID_COORDS") return "Invalid Coordinates";
@@ -457,7 +462,7 @@ export default function App() {
                 <footer className="at-footer">
                   <span className="at-footer-brand">NEXUS WEATHER // OMEGA X</span>
                   <span>
-                    {cacheStatusLabel} · OPEN-METEO{lastUpdated ? ` · SYNCED ${lastUpdated}` : ""}
+                    {cacheStatusLabel} · OPENWEATHERMAP{lastUpdated ? ` · SYNCED ${lastUpdated}` : ""}
                   </span>
                   <div className="at-footer-actions">
                     <button

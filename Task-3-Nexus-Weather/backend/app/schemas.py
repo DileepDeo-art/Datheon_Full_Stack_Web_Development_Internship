@@ -40,7 +40,7 @@ class LocationResult(BaseModel):
     longitude: float
     timezone: str = "auto"
     population: int | None = None
-    provider: str = "open-meteo"
+    provider: str = "openweathermap"
 
 
 class GeocodingSearchResponse(BaseModel):
@@ -93,13 +93,14 @@ class CurrentWeatherResponse(BaseModel):
     elevation_m: float | None = None
     timezone: str
     timezone_abbreviation: str = ""
+    timezone_offset_seconds: int | None = None
     api_timestamp: str | None = None
     coordinates: str
     units: dict[str, str]
     current: CurrentWeatherMetrics
     derived: dict[str, Any]
-    source: str = "Open-Meteo"
-    model: str = "best_match"
+    source: str = "OpenWeatherMap"
+    model: str = "weather_2.5"
     cache: CacheMeta
 
 
@@ -128,9 +129,11 @@ class HourlyForecastResponse(BaseModel):
     longitude: float
     timezone: str
     timezone_abbreviation: str = ""
+    timezone_offset_seconds: int | None = None
+    interval: str = "3h"
     hours: list[HourlyEntry]
     derived: dict[str, Any]
-    source: str = "Open-Meteo"
+    source: str = "OpenWeatherMap"
     cache: CacheMeta
 
 
@@ -159,13 +162,15 @@ class ForecastResponse(BaseModel):
     longitude: float
     timezone: str
     timezone_abbreviation: str = ""
+    timezone_offset_seconds: int | None = None
     daily: list[DailyEntry]
     derived: dict[str, Any]
-    source: str = "Open-Meteo"
+    source: str = "OpenWeatherMap"
     cache: CacheMeta
 
 
 class AirQualityMetrics(BaseModel):
+    owm_aqi: int | None = None
     us_aqi: int | None = None
     european_aqi: int | None = None
     pm2_5: float | None = None
@@ -187,7 +192,7 @@ class AirQualityResponse(BaseModel):
     available: bool
     units: dict[str, str]
     metrics: AirQualityMetrics
-    source: str = "Open-Meteo Air Quality"
+    source: str = "OpenWeatherMap Air Pollution"
     cache: CacheMeta
 
 

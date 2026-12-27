@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query
 from app.cache import CacheResult, cache
 from app.config import get_settings
 from app.schemas import AirQualityResponse, CacheMeta
-from app.services.open_meteo import fetch_air_quality
+from app.services.openweather import fetch_air_quality
 
 router = APIRouter(prefix="/api", tags=["air-quality"])
 

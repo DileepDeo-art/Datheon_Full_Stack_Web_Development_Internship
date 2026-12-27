@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import math
 import re
 from typing import Any
@@ -27,6 +27,13 @@ def to_finite(value: Any, decimals: int | None = None) -> float | int | None:
     return round(num, decimals)
 
 
+def ms_to_kmh(speed_ms: Any, decimals: int = 0) -> float | int | None:
+    val = to_finite(speed_ms)
+    if val is None:
+        return None
+    return to_finite(val * 3.6, decimals)
+
+
 def get_wind_compass(degrees: float | int | None) -> str | None:
     num = to_finite(degrees)
     if num is None:
@@ -40,6 +47,36 @@ def format_coordinates(lat: float, lon: float) -> str:
     lat_dir = "N" if lat >= 0 else "S"
     lon_dir = "E" if lon >= 0 else "W"
     return f"{abs(lat):.2f}° {lat_dir} · {abs(lon):.2f}° {lon_dir}"
+
+
+def format_utc_offset(offset_seconds: int | None) -> tuple[str, str]:
+    """Return (iana_like_offset, human_abbr), e.g. ('+05:30', 'UTC+05:30')."""
+    if offset_seconds is None:
+        return "UTC", "UTC"
+    total = int(offset_seconds)
+    if total == 0:
+        return "UTC", "UTC"
+    sign = "+" if total >= 0 else "-"
+    abs_sec = abs(total)
+    hours, rem = divmod(abs_sec, 3600)
+    minutes = rem // 60
+    offset = f"{sign}{hours:02d}:{minutes:02d}"
+    return offset, f"UTC{offset}"
+
+
+def unix_to_local_datetime(unix_ts: Any, offset_seconds: int | None = 0) -> datetime | None:
+    num = to_finite(unix_ts)
+    if num is None:
+        return None
+    offset = timedelta(seconds=int(offset_seconds or 0))
+    return datetime.fromtimestamp(float(num), tz=timezone(offset))
+
+
+def unix_to_local_iso(unix_ts: Any, offset_seconds: int | None = 0) -> str | None:
+    dt = unix_to_local_datetime(unix_ts, offset_seconds)
+    if dt is None:
+        return None
+    return dt.strftime("%Y-%m-%dT%H:%M")
 
 
 def format_sun_time(iso_local: str | None) -> str | None:
@@ -59,10 +96,10 @@ def format_hour_label(iso_local: str | None, index: int) -> str:
     if index == 0:
         return "Now"
     if not isinstance(iso_local, str):
-        return f"+{index}h"
+        return f"+{index * 3}h"
     match = re.search(r"T(\d{2}):(\d{2})", iso_local)
     if not match:
-        return f"+{index}h"
+        return f"+{index * 3}h"
     hour = int(match.group(1))
     suffix = "PM" if hour >= 12 else "AM"
     hour12 = hour % 12 or 12
@@ -81,55 +118,91 @@ def format_day_info(iso_date: str | None, index: int) -> tuple[str, str]:
     return day, short_date
 
 
-def map_weather_code(code: Any, is_day: int | bool = 1) -> dict[str, str]:
+def map_owm_weather_code(
+    code: Any,
+    description: str | None = None,
+    icon_code: str | None = None,
+    is_day: bool = True,
+) -> dict[str, str]:
+    """Map OpenWeatherMap condition IDs (200-804) to app {condition, type, icon} tokens."""
     num = to_finite(code, 0)
     daytime = bool(is_day)
+    if isinstance(icon_code, str) and icon_code:
+        if icon_code.endswith("d"):
+            daytime = True
+        elif icon_code.endswith("n"):
+            daytime = False
 
-    if num == 0:
-        return {"condition": "Clear Sky", "type": "clear", "icon": "sun" if daytime else "moon"}
-    if num == 1:
-        return {"condition": "Mainly Clear", "type": "clear", "icon": "sun" if daytime else "moon"}
-    if num == 2:
-        return {"condition": "Partly Cloudy", "type": "partlyCloudy", "icon": "cloud-sun" if daytime else "cloud"}
-    if num == 3:
-        return {"condition": "Overcast", "type": "cloudy", "icon": "cloud"}
-    if num in (45, 48):
-        return {"condition": "Rime Fog" if num == 48 else "Fog", "type": "fog", "icon": "fog"}
-    if num in (51, 53, 55, 56, 57):
-        label = "Freezing Drizzle" if num >= 56 else ("Light Drizzle" if num == 51 else "Drizzle")
-        return {"condition": label, "type": "rain", "icon": "cloud-rain"}
-    if num in (61, 63, 65, 66, 67):
-        label = {61: "Light Rain", 63: "Moderate Rain", 65: "Heavy Rain"}.get(num, "Freezing Rain")
-        return {"condition": label, "type": "rain", "icon": "cloud-rain"}
-    if num in (71, 73, 75, 77, 85, 86):
-        label = {
-            71: "Light Snow",
-            73: "Moderate Snow",
-            75: "Heavy Snow",
-            77: "Snow Grains",
-        }.get(num, "Snow Showers")
-        return {"condition": label, "type": "snow", "icon": "snow"}
-    if num in (80, 81, 82):
-        label = {80: "Light Showers", 81: "Rain Showers", 82: "Heavy Showers"}[num]
-        return {"condition": label, "type": "rain", "icon": "cloud-rain"}
-    if num in (95, 96, 99):
-        label = "Thunderstorm" if num == 95 else "Thunderstorm & Hail"
-        return {"condition": label, "type": "storm", "icon": "storm"}
+    clean_desc = (
+        description.strip().title()
+        if isinstance(description, str) and description.strip()
+        else None
+    )
 
-    return {"condition": "Unknown Conditions", "type": "cloudy", "icon": "cloud"}
+    if num is not None and 200 <= num <= 299:
+        return {
+            "condition": clean_desc or "Thunderstorm",
+            "type": "storm",
+            "icon": "storm",
+        }
+    if num is not None and 300 <= num <= 399:
+        return {
+            "condition": clean_desc or "Drizzle",
+            "type": "rain",
+            "icon": "cloud-rain",
+        }
+    if num is not None and 500 <= num <= 599:
+        return {
+            "condition": clean_desc or "Rain",
+            "type": "rain",
+            "icon": "cloud-rain",
+        }
+    if num is not None and 600 <= num <= 699:
+        return {
+            "condition": clean_desc or "Snow",
+            "type": "snow",
+            "icon": "snow",
+        }
+    if num is not None and 700 <= num <= 799:
+        return {
+            "condition": clean_desc or "Mist",
+            "type": "fog",
+            "icon": "fog",
+        }
+    if num == 800:
+        return {
+            "condition": clean_desc or "Clear Sky",
+            "type": "clear",
+            "icon": "sun" if daytime else "moon",
+        }
+    if num in (801, 802):
+        return {
+            "condition": clean_desc or "Partly Cloudy",
+            "type": "partlyCloudy",
+            "icon": "cloud-sun" if daytime else "cloud",
+        }
+    if num in (803, 804):
+        return {
+            "condition": clean_desc or "Overcast Clouds",
+            "type": "cloudy",
+            "icon": "cloud",
+        }
+
+    return {
+        "condition": clean_desc or "Unknown Conditions",
+        "type": "cloudy",
+        "icon": "cloud",
+    }
 
 
-def classify_us_aqi(aqi: int | None) -> str | None:
+def classify_owm_aqi(aqi: int | None) -> str | None:
+    """OpenWeatherMap Air Pollution index scale: 1 (Good) .. 5 (Very Poor)."""
     if aqi is None:
         return None
-    if aqi <= 50:
-        return "Good"
-    if aqi <= 100:
-        return "Moderate"
-    if aqi <= 150:
-        return "Sensitive Groups"
-    if aqi <= 200:
-        return "Unhealthy"
-    if aqi <= 300:
-        return "Very Unhealthy"
-    return "Hazardous"
+    return {
+        1: "Good",
+        2: "Fair",
+        3: "Moderate",
+        4: "Poor",
+        5: "Very Poor",
+    }.get(int(aqi))

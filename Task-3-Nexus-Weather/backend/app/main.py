@@ -9,7 +9,11 @@ from app.config import get_settings
 from app.database import init_db
 from app.routers import air_quality, favorites, geocoding, health, history, weather
 from app.security import get_client_ip, rate_limiter
-from app.services.open_meteo import ExternalAPIError
+from app.services.openweather import (
+    ExternalAPIError,
+    close_http_client,
+    init_http_client,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -21,8 +25,13 @@ logger = logging.getLogger("nexus.api")
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
-    logger.info("Database initialized.")
-    yield
+    await init_http_client()
+    logger.info("Database and shared HTTP client initialized.")
+    try:
+        yield
+    finally:
+        await close_http_client()
+        logger.info("Shared HTTP client closed.")
 
 
 settings = get_settings()
@@ -30,7 +39,7 @@ settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    description="Backend API for NEXUS WEATHER — OMEGA X (Open-Meteo proxy, caching, AQI, analytics, favorites & history).",
+    description="Backend API for NEXUS WEATHER — OMEGA X (OpenWeatherMap proxy, caching, AQI, analytics, favorites & history).",
     lifespan=lifespan,
 )
 

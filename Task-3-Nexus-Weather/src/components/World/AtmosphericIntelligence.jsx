@@ -65,10 +65,10 @@ function buildBriefing(data) {
   if (hourly.length) {
     parts.push(
       peak >= 40
-        ? `Expect precipitation risk peaking near ${peak}% over the next ${hourly.length} hours.`
+        ? `Expect precipitation risk peaking near ${peak}% over the next ${hourly.length * 3} hours.`
         : peak > 0
           ? `Precipitation chance stays modest, peaking at ${peak}%.`
-          : `No measurable precipitation is projected across the next ${hourly.length} hours.`
+          : `No measurable precipitation is projected across the next ${hourly.length * 3} hours.`
     );
   }
   return parts.join(" ");
@@ -138,7 +138,7 @@ function AtmosphericIntelligence({ data }) {
           <strong>{dewSpread !== null ? `${dewSpread}°C` : "--"}</strong>
         </div>
         <div className="at-intel-kpi">
-          <span>12h Peak Precip (Measured)</span>
+          <span>{data?.forecastInterval === "3h" ? "36h" : "12h"} Peak Precip (Measured)</span>
           <strong>{hourly.length ? `${peakRain}%` : "--"}</strong>
         </div>
         <div className="at-intel-kpi">
@@ -148,8 +148,16 @@ function AtmosphericIntelligence({ data }) {
         {data?.airQuality?.available && (
           <>
             <div className="at-intel-kpi">
-              <span>US AQI ({data.airQuality.category || "Measured"})</span>
-              <strong>{data.airQuality.usAqi ?? "--"}</strong>
+              <span>
+                {data.airQuality.owmAqi !== null && data.airQuality.owmAqi !== undefined
+                  ? `OWM AQI (${data.airQuality.category || "1-5"})`
+                  : `US AQI (${data.airQuality.category || "Measured"})`}
+              </span>
+              <strong>
+                {data.airQuality.owmAqi !== null && data.airQuality.owmAqi !== undefined
+                  ? `${data.airQuality.owmAqi} / 5`
+                  : data.airQuality.usAqi ?? "--"}
+              </strong>
             </div>
             <div className="at-intel-kpi">
               <span>PM2.5 (Measured)</span>

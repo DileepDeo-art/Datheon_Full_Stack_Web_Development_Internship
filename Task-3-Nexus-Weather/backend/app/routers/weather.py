@@ -10,7 +10,9 @@ from app.schemas import (
     ForecastResponse,
     HourlyForecastResponse,
 )
-from app.services.open_meteo import (
+from app.services.openweather import (
+    ExternalAPIError,
+    fetch_current_weather,
     fetch_forecast_bundle,
     transform_current,
     transform_daily,
@@ -36,6 +38,23 @@ def _coord_key(prefix: str, lat: float, lon: float) -> str:
     return f"{prefix}:{lat:.3f}:{lon:.3f}"
 
 
+async def _get_forecast_bundle_cached(
+    lat: float,
+    lon: float,
+    *,
+    ttl_seconds: int,
+    force_refresh: bool = False,
+) -> CacheResult:
+    """Shared cached /data/2.5/forecast call reused by current, hourly, and daily routes."""
+    key = _coord_key("owm_forecast", lat, lon)
+    return await cache.get_or_fetch(
+        key,
+        ttl_seconds,
+        lambda: fetch_forecast_bundle(lat, lon),
+        force_refresh=force_refresh,
+    )
+
+
 @router.get("/current", response_model=CurrentWeatherResponse)
 async def get_current_weather(
     lat: float | None = Query(default=None, ge=-90, le=90),
@@ -48,8 +67,20 @@ async def get_current_weather(
     key = _coord_key("current", use_lat, use_lon)
 
     async def _load() -> dict:
-        bundle = await fetch_forecast_bundle(use_lat, use_lon)
-        return transform_current(bundle, use_lat, use_lon)
+        cur_payload = await fetch_current_weather(use_lat, use_lon)
+        fc_payload = None
+        try:
+            fc_res = await _get_forecast_bundle_cached(
+                use_lat,
+                use_lon,
+                ttl_seconds=settings.cache_ttl_hourly,
+                force_refresh=False,
+            )
+            fc_payload = fc_res.value
+        except ExternalAPIError:
+            # High/low still fall back cleanly to weather.main.temp_min/max
+            fc_payload = None
+        return transform_current(cur_payload, use_lat, use_lon, forecast_payload=fc_payload)
 
     result = await cache.get_or_fetch(
         key,
@@ -64,47 +95,39 @@ async def get_current_weather(
 async def get_hourly_forecast(
     lat: float | None = Query(default=None, ge=-90, le=90),
     lon: float | None = Query(default=None, ge=-180, le=180),
-    hours: int = Query(default=12, ge=1, le=48),
+    hours: int = Query(default=12, ge=1, le=40),
     refresh: bool = Query(default=False),
 ) -> HourlyForecastResponse:
     settings = get_settings()
     use_lat = settings.default_latitude if lat is None else lat
     use_lon = settings.default_longitude if lon is None else lon
-    key = _coord_key(f"hourly:{hours}", use_lat, use_lon)
 
-    async def _load() -> dict:
-        bundle = await fetch_forecast_bundle(use_lat, use_lon)
-        return transform_hourly(bundle, use_lat, use_lon, limit=hours)
-
-    result = await cache.get_or_fetch(
-        key,
-        settings.cache_ttl_hourly,
-        _load,
+    result = await _get_forecast_bundle_cached(
+        use_lat,
+        use_lon,
+        ttl_seconds=settings.cache_ttl_hourly,
         force_refresh=refresh,
     )
-    return HourlyForecastResponse(**result.value, cache=_to_cache_meta(result))
+    transformed = transform_hourly(result.value, use_lat, use_lon, limit=hours)
+    return HourlyForecastResponse(**transformed, cache=_to_cache_meta(result))
 
 
 @router.get("/forecast", response_model=ForecastResponse)
 async def get_daily_forecast(
     lat: float | None = Query(default=None, ge=-90, le=90),
     lon: float | None = Query(default=None, ge=-180, le=180),
-    days: int = Query(default=5, ge=1, le=6),
+    days: int = Query(default=5, ge=1, le=5),
     refresh: bool = Query(default=False),
 ) -> ForecastResponse:
     settings = get_settings()
     use_lat = settings.default_latitude if lat is None else lat
     use_lon = settings.default_longitude if lon is None else lon
-    key = _coord_key(f"daily:{days}", use_lat, use_lon)
 
-    async def _load() -> dict:
-        bundle = await fetch_forecast_bundle(use_lat, use_lon)
-        return transform_daily(bundle, use_lat, use_lon, days=days)
-
-    result = await cache.get_or_fetch(
-        key,
-        settings.cache_ttl_daily,
-        _load,
+    result = await _get_forecast_bundle_cached(
+        use_lat,
+        use_lon,
+        ttl_seconds=settings.cache_ttl_daily,
         force_refresh=refresh,
     )
-    return ForecastResponse(**result.value, cache=_to_cache_meta(result))
+    transformed = transform_daily(result.value, use_lat, use_lon, days=days)
+    return ForecastResponse(**transformed, cache=_to_cache_meta(result))

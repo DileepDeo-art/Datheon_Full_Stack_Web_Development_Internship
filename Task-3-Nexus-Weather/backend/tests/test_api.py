@@ -1,87 +1,116 @@
 import asyncio
 
 from app.cache import AsyncTTLCache
-from app.services import open_meteo
-from app.services.open_meteo import ExternalAPIError
+from app.config import get_settings
+from app.services import openweather
+from app.services.openweather import ExternalAPIError
 
 
-SAMPLE_FORECAST = {
-    "latitude": 28.64,
-    "longitude": 77.17,
-    "elevation": 217,
-    "timezone": "Asia/Kolkata",
-    "timezone_abbreviation": "GMT+5:30",
-    "current_units": {
-        "temperature_2m": "°C",
-        "wind_speed_10m": "km/h",
-        "pressure_msl": "hPa",
-        "precipitation": "mm",
+SAMPLE_OWM_CURRENT = {
+    "coord": {"lon": 77.2148, "lat": 28.6214},
+    "weather": [
+        {"id": 500, "main": "Rain", "description": "light rain", "icon": "10n"}
+    ],
+    "main": {
+        "temp": 19.2,
+        "feels_like": 20.4,
+        "temp_min": 18.0,
+        "temp_max": 20.5,
+        "pressure": 1016,
+        "sea_level": 1017,
+        "humidity": 85,
     },
-    "current": {
-        "time": "2026-12-27T18:00",
-        "temperature_2m": 19.2,
-        "apparent_temperature": 20.7,
-        "relative_humidity_2m": 85,
-        "is_day": 0,
-        "weather_code": 51,
-        "pressure_msl": 1016.6,
-        "wind_speed_10m": 5.4,
-        "wind_direction_10m": 221,
-        "wind_gusts_10m": 11.2,
-        "cloud_cover": 76,
-        "precipitation": 0.2,
-        "dew_point_2m": 16.1,
+    "visibility": 2900,
+    "wind": {"speed": 1.5, "deg": 221, "gust": 3.1},
+    "rain": {"1h": 0.4},
+    "clouds": {"all": 76},
+    "dt": 1798374600,  # 2026-12-27 12:30:00 UTC -> 18:00 IST
+    "sys": {
+        "country": "IN",
+        "sunrise": 1798335720,
+        "sunset": 1798372920,
     },
-    "hourly": {
-        "time": [f"2026-12-27T{h:02d}:00" for h in range(18, 24)]
-        + [f"2026-12-28T{h:02d}:00" for h in range(0, 6)],
-        "temperature_2m": [19, 18, 18, 17, 17, 17, 16, 16, 16, 16, 15, 15],
-        "apparent_temperature": [20, 19, 18, 17, 17, 16, 16, 16, 15, 15, 14, 14],
-        "relative_humidity_2m": [85, 86, 88, 89, 90, 90, 91, 92, 92, 92, 93, 93],
-        "precipitation": [0.2] * 12,
-        "precipitation_probability": [76, 84, 90, 93, 92, 92, 91, 90, 90, 94, 98, 98],
-        "weather_code": [51] * 12,
-        "visibility": [2900] * 12,
-        "uv_index": [0.0] * 12,
-        "wind_speed_10m": [5] * 12,
-        "wind_direction_10m": [221] * 12,
-        "wind_gusts_10m": [10] * 12,
-        "is_day": [0] * 12,
-    },
-    "daily": {
-        "time": [f"2026-12-{d:02d}" for d in range(27, 32)],
-        "weather_code": [51, 95, 3, 3, 0],
-        "temperature_2m_max": [23, 20, 17, 17, 18],
-        "temperature_2m_min": [15, 13, 8, 6, 7],
-        "precipitation_sum": [1.2, 6.5, 0.0, 0.0, 0.0],
-        "precipitation_probability_max": [93, 98, 29, 0, 0],
-        "sunrise": [f"2026-12-{d:02d}T07:12" for d in range(27, 32)],
-        "sunset": [f"2026-12-{d:02d}T17:32" for d in range(27, 32)],
-        "uv_index_max": [3.7, 3.1, 4.0, 4.2, 4.5],
-        "wind_speed_10m_max": [12, 18, 10, 9, 8],
-    },
-}
-
-SAMPLE_AQI = {
-    "timezone": "Asia/Kolkata",
-    "current_units": {"pm2_5": "μg/m³", "pm10": "μg/m³"},
-    "current": {
-        "time": "2026-12-27T18:00",
-        "us_aqi": 142,
-        "european_aqi": 84,
-        "pm2_5": 52.3,
-        "pm10": 98.1,
-        "ozone": 32.0,
-        "nitrogen_dioxide": 28.5,
-        "carbon_monoxide": 640.0,
-        "sulphur_dioxide": 9.2,
-        "ammonia": None,
-        "dust": 12.0,
-    },
+    "timezone": 19800,
+    "name": "New Delhi",
 }
 
 
-def test_health_and_system_status(client):
+def _build_sample_owm_forecast():
+    base_dt = 1798374600  # 2026-12-27 12:30 UTC (18:00 IST)
+    items = []
+    # 40 3-hour entries = 5 days
+    for i in range(40):
+        temp = 19.0 - (i % 8) * 0.5 + (i // 8) * 0.6
+        items.append(
+            {
+                "dt": base_dt + i * 10800,
+                "main": {
+                    "temp": temp,
+                    "feels_like": temp - 0.5,
+                    "temp_min": temp - 1.0,
+                    "temp_max": temp + 1.5,
+                    "pressure": 1016,
+                    "humidity": 80 - (i % 5) * 3,
+                },
+                "weather": [
+                    {
+                        "id": 500 if i % 3 == 0 else 802,
+                        "main": "Rain" if i % 3 == 0 else "Clouds",
+                        "description": "light rain" if i % 3 == 0 else "scattered clouds",
+                        "icon": "10d" if (i % 8) < 4 else "03n",
+                    }
+                ],
+                "clouds": {"all": 70},
+                "wind": {"speed": 2.2, "deg": 220, "gust": 4.0},
+                "visibility": 5000,
+                "pop": 0.6 if i % 3 == 0 else 0.1,
+                "rain": {"3h": 0.8} if i % 3 == 0 else {},
+                "sys": {"pod": "d" if (i % 8) < 4 else "n"},
+                "dt_txt": f"slot-{i}",
+            }
+        )
+    return {
+        "cod": "200",
+        "cnt": len(items),
+        "list": items,
+        "city": {
+            "name": "New Delhi",
+            "coord": {"lat": 28.6214, "lon": 77.2148},
+            "country": "IN",
+            "timezone": 19800,
+            "sunrise": 1798335720,
+            "sunset": 1798372920,
+        },
+    }
+
+
+SAMPLE_OWM_AQI = {
+    "coord": {"lon": 77.2148, "lat": 28.6214},
+    "list": [
+        {
+            "main": {"aqi": 4},
+            "components": {
+                "co": 640.0,
+                "no": 12.1,
+                "no2": 28.5,
+                "o3": 32.0,
+                "so2": 9.2,
+                "pm2_5": 52.3,
+                "pm10": 98.1,
+                "nh3": 4.5,
+            },
+            "dt": 1798374600,
+        }
+    ],
+}
+
+
+def _set_test_key(monkeypatch):
+    monkeypatch.setattr(get_settings(), "openweather_api_key", "test_fake_key_not_real")
+
+
+def test_health_and_system_status(client, monkeypatch):
+    _set_test_key(monkeypatch)
     r = client.get("/api/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
@@ -90,44 +119,66 @@ def test_health_and_system_status(client):
     assert s.status_code == 200
     body = s.json()
     assert body["database"]["connected"] is True
+    assert body["status"] == "ok"
     assert "cache" in body
-    assert body["defaults"]["city"] == "New Delhi"
+    assert "openweathermap" in body["providers"]["current_weather"]["url"]
+    assert body["providers"]["current_weather"]["api_key_configured"] is True
+    # Ensure secret key value itself is never leaked in status response
+    assert "test_fake_key_not_real" not in str(body)
+
+
+def test_missing_api_key_returns_503(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "openweather_api_key", "")
+    res = client.get("/api/weather/current", params={"lat": 28.62, "lon": 77.21})
+    assert res.status_code == 503
+    assert res.json()["error"]["code"] == "MISSING_API_KEY"
 
 
 def test_geocoding_search_and_reverse(client, monkeypatch):
+    _set_test_key(monkeypatch)
+
     async def mock_fetch_json(url, params, client=None):
-        if "geocoding" in url:
-            return {
-                "results": [
-                    {
-                        "id": 1261481,
-                        "name": "New Delhi",
-                        "country": "India",
-                        "country_code": "IN",
-                        "admin1": "Delhi",
-                        "latitude": 28.62137,
-                        "longitude": 77.2148,
-                        "timezone": "Asia/Kolkata",
-                        "population": 1000000,
-                    }
-                ]
-            }
-        return {
-            "address": {
-                "city": "New Delhi",
+        assert params["appid"] == "test_fake_key_not_real"
+        if "/geo/1.0/direct" in url:
+            return [
+                {
+                    "name": "New Delhi",
+                    "lat": 28.6138954,
+                    "lon": 77.2090057,
+                    "country": "IN",
+                    "state": "Delhi",
+                },
+                {
+                    "name": "New Delhi",
+                    "lat": 28.6138954,
+                    "lon": 77.2090057,
+                    "country": "IN",
+                    "state": "Delhi",
+                },
+            ]
+        return [
+            {
+                "name": "New Delhi",
+                "lat": 28.62,
+                "lon": 77.21,
+                "country": "IN",
                 "state": "Delhi",
-                "country": "India",
-                "country_code": "in",
             }
-        }
+        ]
 
-    monkeypatch.setattr(open_meteo, "fetch_json", mock_fetch_json)
+    monkeypatch.setattr(openweather, "fetch_json", mock_fetch_json)
 
-    res = client.get("/api/geocoding/search", params={"q": "New Delhi", "record_history": "true"}, headers={"X-User-Id": "test_user_1234"})
+    res = client.get(
+        "/api/geocoding/search",
+        params={"q": "New Delhi", "record_history": "true"},
+        headers={"X-User-Id": "test_user_1234"},
+    )
     assert res.status_code == 200
     data = res.json()
-    assert data["count"] == 1
+    assert data["count"] == 1  # deduplicated
     assert data["results"][0]["city"] == "New Delhi"
+    assert data["results"][0]["country_code"] == "IN"
+    assert data["results"][0]["provider"] == "openweathermap"
     assert data["cache"]["status"] == "miss"
     assert data["cache"]["is_live"] is True
 
@@ -136,7 +187,7 @@ def test_geocoding_search_and_reverse(client, monkeypatch):
     assert res2.json()["cache"]["status"] == "hit"
     assert res2.json()["cache"]["is_live"] is False
 
-    # History recorded for user
+    # History recorded
     hist = client.get("/api/history", headers={"X-User-Id": "test_user_1234"})
     assert hist.status_code == 200
     assert hist.json()["count"] == 1
@@ -147,57 +198,79 @@ def test_geocoding_search_and_reverse(client, monkeypatch):
     assert rev.json()["location"]["city"] == "New Delhi"
 
 
-def test_weather_current_hourly_daily_and_cache(client, monkeypatch):
-    calls = {"n": 0}
+def test_weather_current_hourly_daily_and_shared_forecast_cache(client, monkeypatch):
+    _set_test_key(monkeypatch)
+    calls = {"weather": 0, "forecast": 0}
+    sample_fc = _build_sample_owm_forecast()
 
     async def mock_fetch_json(url, params, client=None):
-        calls["n"] += 1
-        return SAMPLE_FORECAST
+        assert params["units"] == "metric"
+        assert params["appid"] == "test_fake_key_not_real"
+        if "/data/2.5/weather" in url:
+            calls["weather"] += 1
+            return SAMPLE_OWM_CURRENT
+        calls["forecast"] += 1
+        return sample_fc
 
-    monkeypatch.setattr(open_meteo, "fetch_json", mock_fetch_json)
+    monkeypatch.setattr(openweather, "fetch_json", mock_fetch_json)
 
     cur = client.get("/api/weather/current", params={"lat": 28.62137, "lon": 77.2148})
     assert cur.status_code == 200
     body = cur.json()
+    assert body["source"] == "OpenWeatherMap"
     assert body["current"]["temperature"] == 19
-    assert body["current"]["apparent_temperature"] == 21
+    assert body["current"]["apparent_temperature"] == 20
+    assert body["current"]["humidity"] == 85
+    assert body["current"]["wind_speed"] == 5  # 1.5 m/s * 3.6 = 5.4 -> 5 km/h
     assert body["current"]["wind_direction_label"] == "SW"
     assert body["current"]["visibility_km"] == 2.9
+    assert body["current"]["pressure_msl"] == 1017
+    assert body["current"]["condition"] == "Light Rain"
+    assert body["current"]["uv_index_max"] is None  # not fabricated
+    assert body["current"]["dew_point"] is None  # not fabricated
     assert body["derived"]["is_derived"] is True
+    assert body["timezone"] == "+05:30"
     assert body["cache"]["status"] == "miss"
 
-    # Second call served from cache
+    # Second /current hits cache (no extra upstream calls)
     cur2 = client.get("/api/weather/current", params={"lat": 28.62137, "lon": 77.2148})
     assert cur2.json()["cache"]["status"] == "hit"
     assert cur2.json()["cache"]["is_live"] is False
-    assert calls["n"] == 1
+    assert calls["weather"] == 1
 
-    # Hourly
+    # /hourly and /forecast reuse the SAME cached forecast bundle!
     hr = client.get("/api/weather/hourly", params={"lat": 28.62137, "lon": 77.2148, "hours": 12})
     assert hr.status_code == 200
+    assert hr.json()["interval"] == "3h"
     assert len(hr.json()["hours"]) == 12
-    assert hr.json()["derived"]["temperature_trend"] == "cooling"
+    assert hr.json()["cache"]["status"] == "hit"
 
-    # Daily
     dy = client.get("/api/weather/forecast", params={"lat": 28.62137, "lon": 77.2148, "days": 5})
     assert dy.status_code == 200
     assert len(dy.json()["daily"]) == 5
-    assert dy.json()["daily"][0]["max_temp"] == 23
+    assert dy.json()["cache"]["status"] == "hit"
+    assert calls["forecast"] == 1
 
 
-def test_air_quality_and_missing_fields(client, monkeypatch):
+def test_air_quality_mapping(client, monkeypatch):
+    _set_test_key(monkeypatch)
+
     async def mock_fetch_json(url, params, client=None):
-        return SAMPLE_AQI
+        assert "/data/2.5/air_pollution" in url
+        return SAMPLE_OWM_AQI
 
-    monkeypatch.setattr(open_meteo, "fetch_json", mock_fetch_json)
+    monkeypatch.setattr(openweather, "fetch_json", mock_fetch_json)
 
     res = client.get("/api/air-quality", params={"lat": 28.62, "lon": 77.21})
     assert res.status_code == 200
     data = res.json()
+    assert data["source"] == "OpenWeatherMap Air Pollution"
     assert data["available"] is True
-    assert data["metrics"]["us_aqi"] == 142
-    assert data["metrics"]["category"] == "Sensitive Groups"
-    assert data["metrics"]["ammonia"] is None
+    assert data["metrics"]["owm_aqi"] == 4
+    assert data["metrics"]["category"] == "Poor"
+    assert data["metrics"]["us_aqi"] is None  # not fabricated
+    assert data["metrics"]["pm2_5"] == 52.3
+    assert data["metrics"]["ammonia"] == 4.5
 
 
 def test_invalid_coordinates_and_short_query(client):
@@ -206,29 +279,57 @@ def test_invalid_coordinates_and_short_query(client):
     assert client.get("/api/geocoding/search", params={"q": "a"}).status_code == 422
 
 
-def test_upstream_timeout_and_stale_fallback(client, monkeypatch):
+def test_unauthorized_rate_limit_timeout_and_stale_fallback(client, monkeypatch):
+    _set_test_key(monkeypatch)
+
     async def ok_fetch(url, params, client=None):
-        return SAMPLE_FORECAST
+        if "/data/2.5/weather" in url:
+            return SAMPLE_OWM_CURRENT
+        return _build_sample_owm_forecast()
+
+    async def unauth_fetch(url, params, client=None):
+        raise ExternalAPIError(
+            "OpenWeatherMap API key is invalid or unauthorized. Please verify OPENWEATHER_API_KEY.",
+            code="INVALID_API_KEY",
+            status_code=502,
+        )
+
+    async def rate_fetch(url, params, client=None):
+        raise ExternalAPIError(
+            "OpenWeatherMap API quota or rate limit reached. Please retry shortly.",
+            code="RATE_LIMIT",
+            status_code=429,
+        )
 
     async def timeout_fetch(url, params, client=None):
-        raise ExternalAPIError("Upstream weather request timed out.", code="TIMEOUT", status_code=504)
+        raise ExternalAPIError("OpenWeatherMap request timed out.", code="TIMEOUT", status_code=504)
 
-    monkeypatch.setattr(open_meteo, "fetch_json", ok_fetch)
+    monkeypatch.setattr(openweather, "fetch_json", ok_fetch)
     first = client.get("/api/weather/current", params={"lat": 10.0, "lon": 20.0})
     assert first.status_code == 200
 
     # Force refresh while upstream times out -> stale cache served truthfully
-    monkeypatch.setattr(open_meteo, "fetch_json", timeout_fetch)
+    monkeypatch.setattr(openweather, "fetch_json", timeout_fetch)
     stale = client.get("/api/weather/current", params={"lat": 10.0, "lon": 20.0, "refresh": "true"})
     assert stale.status_code == 200
     assert stale.json()["cache"]["status"] == "stale"
     assert stale.json()["cache"]["is_stale"] is True
     assert stale.json()["cache"]["is_live"] is False
 
-    # Uncached coords return 504 TIMEOUT cleanly
-    fail = client.get("/api/weather/current", params={"lat": 51.5, "lon": -0.1})
-    assert fail.status_code == 504
-    assert fail.json()["error"]["code"] == "TIMEOUT"
+    # Uncached coords return exact upstream error codes
+    fail_timeout = client.get("/api/weather/current", params={"lat": 51.5, "lon": -0.1})
+    assert fail_timeout.status_code == 504
+    assert fail_timeout.json()["error"]["code"] == "TIMEOUT"
+
+    monkeypatch.setattr(openweather, "fetch_json", unauth_fetch)
+    fail_auth = client.get("/api/weather/current", params={"lat": 48.8, "lon": 2.3})
+    assert fail_auth.status_code == 502
+    assert fail_auth.json()["error"]["code"] == "INVALID_API_KEY"
+
+    monkeypatch.setattr(openweather, "fetch_json", rate_fetch)
+    fail_rate = client.get("/api/weather/current", params={"lat": 35.6, "lon": 139.6})
+    assert fail_rate.status_code == 429
+    assert fail_rate.json()["error"]["code"] == "RATE_LIMIT"
 
 
 def test_favorites_and_history_crud_and_isolation(client):
@@ -240,29 +341,25 @@ def test_favorites_and_history_crud_and_isolation(client):
 
     created = client.post(
         "/api/favorites",
-        json={"city": "Tokyo", "country": "Japan", "latitude": 35.6895, "longitude": 139.69171},
+        json={"city": "Tokyo", "country": "JP", "latitude": 35.6895, "longitude": 139.69171},
         headers=u1,
     )
     assert created.status_code == 201
     fav_id = created.json()["id"]
 
-    # Duplicate post returns existing record idempotently
     dup = client.post(
         "/api/favorites",
-        json={"city": "Tokyo", "country": "Japan", "latitude": 35.6895, "longitude": 139.69171},
+        json={"city": "Tokyo", "country": "JP", "latitude": 35.6895, "longitude": 139.69171},
         headers=u1,
     )
     assert dup.json()["id"] == fav_id
 
-    # User 2 cannot see or delete user 1's favorites
     assert client.get("/api/favorites", headers=u2).json()["count"] == 0
     assert client.delete(f"/api/favorites/{fav_id}", headers=u2).status_code == 404
 
-    # User 1 can delete
     assert client.delete(f"/api/favorites/{fav_id}", headers=u1).status_code == 204
     assert client.get("/api/favorites", headers=u1).json()["count"] == 0
 
-    # History clear
     assert client.delete("/api/history", headers=u1).status_code == 204
 
 

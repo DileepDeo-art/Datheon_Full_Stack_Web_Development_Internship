@@ -76,7 +76,11 @@ function HourlyJourney({ data }) {
       <div className="at-sec-head">
         <div>
           <div className="at-sec-eyebrow">02 / Hourly Journey</div>
-          <h2 className="at-sec-title">Next {hours.length} Hours</h2>
+          <h2 className="at-sec-title">
+            {data?.forecastInterval === "3h"
+              ? `Next ${hours.length * 3} Hours`
+              : `Next ${hours.length} Hours`}
+          </h2>
         </div>
         <span className="at-sec-tag">CLICK ANY HOUR</span>
       </div>
